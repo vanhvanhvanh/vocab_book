@@ -37,10 +37,10 @@ label{display:block;margin:8px 0;font-size:.9em}label>*{width:100%}label textare
 .th-card.on{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}
 .th-sw{display:grid;grid-template-columns:repeat(3,1fr);height:24px;border-radius:6px;overflow:hidden;border:1px solid #0002}
 </style></head><body><main>
-<header class="title"><h1>ᨳଓ Vocab book ₊✧</h1><div class="m">⋆˚꩜｡Studying is tiring, but not studying is even more exhausting ✾⋆.˚</div>
+<header class="title"><h1>Vocab book</h1><div class="m">♡ a little more every day ♡</div>
 <div class="row" style="justify-content:center;position:relative;z-index:1;margin-top:10px">
-<button id="themeBtn">🎨</button>
-<button id="theme"></button>
+<button id="themeBtn">🎨 Theme</button>
+<button id="aiBtn">✨ AI Key</button>
 </div>
 </header><nav id="nav"></nav><section id="view"></section></main><dialog id="dlg"></dialog>
 <script>
@@ -69,56 +69,56 @@ const THEMES=[
 {id:'light',cat:'Default',name:'Light Pastel',c:['#f5eefa','#fbeaf2','#a8558a']},
 {id:'dark',cat:'Default',name:'Dark Pastel',c:['#211a2e','#44273b','#f0a6d2']},
 
-
+/* Light Blue (removed #3, #4, #6, #9) */
 {id:'lb1',cat:'Light Blue',name:'Light Blue #1',c:['#FCE4EC','#FFF9C4','#A2D2E2']},
 {id:'lb2',cat:'Light Blue',name:'Light Blue #2',c:['#9DE6F0','#E8F5E9','#FFF3E0']},
-{id:'lb5',cat:'Light Blue',name:'Light Blue #3',c:['#F5F5DC','#D1C4E9','#69BCD1']},
-{id:'lb7',cat:'Light Blue',name:'Light Blue #4',c:['#FFE0B2','#D2B4DE','#7BBBC8']},
-{id:'lb8',cat:'Light Blue',name:'Light Blue #5',c:['#CFD8DC','#A4C2CB','#F8D9E2']},
+{id:'lb5',cat:'Light Blue',name:'Light Blue #5',c:['#F5F5DC','#D1C4E9','#69BCD1']},
+{id:'lb7',cat:'Light Blue',name:'Light Blue #7',c:['#FFE0B2','#D2B4DE','#7BBBC8']},
+{id:'lb8',cat:'Light Blue',name:'Light Blue #8',c:['#CFD8DC','#A4C2CB','#F8D9E2']},
 
-
+/* Warm Color (removed #6) */
 {id:'wc1',cat:'Warm Color',name:'Warm #1',c:['#FFB76D','#F97940','#FFCCCC']},
 {id:'wc2',cat:'Warm Color',name:'Warm #2',c:['#EABD86','#F9E5CC','#ADCCD1']},
 {id:'wc3',cat:'Warm Color',name:'Warm #3',c:['#9FAF64','#FEA365','#FFD283']},
 {id:'wc4',cat:'Warm Color',name:'Warm #4',c:['#C8E4E8','#FBC9AE','#D8B69B']},
 {id:'wc5',cat:'Warm Color',name:'Warm #5',c:['#FFDB7B','#B9D672','#77C9C5']},
-{id:'wc7',cat:'Warm Color',name:'Warm #6',c:['#EEAC60','#AA695B','#FEE8DD']},
-{id:'wc8',cat:'Warm Color',name:'Warm #7',c:['#6C909E','#E6B16D','#EFA681']},
-{id:'wc9',cat:'Warm Color',name:'Warm #8',c:['#EAAF3E','#F6E2C7','#E8755B']},
+{id:'wc7',cat:'Warm Color',name:'Warm #7',c:['#EEAC60','#AA695B','#FEE8DD']},
+{id:'wc8',cat:'Warm Color',name:'Warm #8',c:['#6C909E','#E6B16D','#EFA681']},
+{id:'wc9',cat:'Warm Color',name:'Warm #9',c:['#EAAF3E','#F6E2C7','#E8755B']},
 
-
+/* Yellow (removed #5, #8, #9) */
 {id:'yw1',cat:'Yellow',name:'Yellow #1',c:['#43AC60','#FFC939','#DB6D24']},
 {id:'yw2',cat:'Yellow',name:'Yellow #2',c:['#FFDF79','#82BCC7','#E5C07E']},
 {id:'yw3',cat:'Yellow',name:'Yellow #3',c:['#FF7237','#FFD3C2','#F4E33A']},
 {id:'yw4',cat:'Yellow',name:'Yellow #4',c:['#4CA4F1','#FBEAA8','#AADBF9']},
-{id:'yw6',cat:'Yellow',name:'Yellow #5',c:['#FDBFBA','#C1DCD8','#FFF898']},
-{id:'yw7',cat:'Yellow',name:'Yellow #6',c:['#FFF188','#A9CD30','#C8BADD']},
+{id:'yw6',cat:'Yellow',name:'Yellow #6',c:['#FDBFBA','#C1DCD8','#FFF898']},
+{id:'yw7',cat:'Yellow',name:'Yellow #7',c:['#FFF188','#A9CD30','#C8BADD']},
 
+/* Paris Green (removed #1, #3, #7) */
+{id:'pg2',cat:'Paris Green',name:'Paris Green #2',c:['#C3E978','#00A381','#E9DBB6']},
+{id:'pg4',cat:'Paris Green',name:'Paris Green #4',c:['#E3E798','#00A381','#F1C1C2']},
+{id:'pg5',cat:'Paris Green',name:'Paris Green #5',c:['#00A381','#A5CF7B','#11887B']},
+{id:'pg6',cat:'Paris Green',name:'Paris Green #6',c:['#DC8A84','#E6E1DB','#00A381']},
+{id:'pg8',cat:'Paris Green',name:'Paris Green #8',c:['#C3A86D','#00A381','#DEE3C4']},
+{id:'pg9',cat:'Paris Green',name:'Paris Green #9',c:['#7381DB','#00A381','#86FB80']},
 
-{id:'pg2',cat:'Paris Green',name:'Paris Green #1',c:['#C3E978','#00A381','#E9DBB6']},
-{id:'pg4',cat:'Paris Green',name:'Paris Green #2',c:['#E3E798','#00A381','#F1C1C2']},
-{id:'pg5',cat:'Paris Green',name:'Paris Green #3',c:['#00A381','#A5CF7B','#11887B']},
-{id:'pg6',cat:'Paris Green',name:'Paris Green #4',c:['#DC8A84','#E6E1DB','#00A381']},
-{id:'pg8',cat:'Paris Green',name:'Paris Green #5',c:['#C3A86D','#00A381','#DEE3C4']},
-{id:'pg9',cat:'Paris Green',name:'Paris Green #6',c:['#7381DB','#00A381','#86FB80']},
-
-
-{id:'sweet',cat:'Baby Pink',name:'Baby Pink #1',c:['#fff5f8','#ffd1e3','#e06396']},
-{id:'bp1',cat:'Baby Pink',name:'Baby Pink #2',c:['#F7C2AB','#FFF1DF','#FEE3D7']},
-{id:'bp2',cat:'Baby Pink',name:'Baby Pink #3',c:['#FEE3D7','#E6ED7E','#AFCF69']},
-{id:'bp3',cat:'Baby Pink',name:'Baby Pink #4',c:['#A0D9C5','#A1DADC','#FEE3D7']},
-{id:'bp4',cat:'Baby Pink',name:'Baby Pink #5',c:['#FEE3D7','#9FC2DD','#B9ABD3']},
-{id:'bp5',cat:'Baby Pink',name:'Baby Pink #6',c:['#F3A8A8','#FEE3D7','#D1D1A5']},
-{id:'bp6',cat:'Baby Pink',name:'Baby Pink #7',c:['#FEE3D7','#E8C1F4','#EDE3FF']},
-{id:'bp7',cat:'Baby Pink',name:'Baby Pink #8',c:['#EBDAC1','#FEE3D7','#EBC797']},
+/* Baby Pink (Sweet Memory moved here; removed #8, #9) */
+{id:'sweet',cat:'Baby Pink',name:'Sweet Memory',c:['#fff5f8','#ffd1e3','#e06396']},
+{id:'bp1',cat:'Baby Pink',name:'Baby Pink #1',c:['#F7C2AB','#FFF1DF','#FEE3D7']},
+{id:'bp2',cat:'Baby Pink',name:'Baby Pink #2',c:['#FEE3D7','#E6ED7E','#AFCF69']},
+{id:'bp3',cat:'Baby Pink',name:'Baby Pink #3',c:['#A0D9C5','#A1DADC','#FEE3D7']},
+{id:'bp4',cat:'Baby Pink',name:'Baby Pink #4',c:['#FEE3D7','#9FC2DD','#B9ABD3']},
+{id:'bp5',cat:'Baby Pink',name:'Baby Pink #5',c:['#F3A8A8','#FEE3D7','#D1D1A5']},
+{id:'bp6',cat:'Baby Pink',name:'Baby Pink #6',c:['#FEE3D7','#E8C1F4','#EDE3FF']},
+{id:'bp7',cat:'Baby Pink',name:'Baby Pink #7',c:['#EBDAC1','#FEE3D7','#EBC797']},
 
 /* Olive (removed #3, #6, #8) */
 {id:'ol1',cat:'Olive',name:'Olive #1',c:['#FFF9C4','#9ACD32','#FCE4EC']},
 {id:'ol2',cat:'Olive',name:'Olive #2',c:['#A2B07B','#FFF3E0','#E1F5FE']},
-{id:'ol4',cat:'Olive',name:'Olive #3',c:['#FFECB3','#8FBC8F','#E1BEE7']},
-{id:'ol5',cat:'Olive',name:'Olive #4',c:['#C6E9C4','#F5F5DC','#6B8E23']},
-{id:'ol7',cat:'Olive',name:'Olive #5',c:['#FFF1F5','#CFD8DC','#8A9A86']},
-{id:'ol9',cat:'Olive',name:'Olive #6',c:['#7A8A61','#D2B4DE','#F0F4C3']}
+{id:'ol4',cat:'Olive',name:'Olive #4',c:['#FFECB3','#8FBC8F','#E1BEE7']},
+{id:'ol5',cat:'Olive',name:'Olive #5',c:['#C6E9C4','#F5F5DC','#6B8E23']},
+{id:'ol7',cat:'Olive',name:'Olive #7',c:['#FFF1F5','#CFD8DC','#8A9A86']},
+{id:'ol9',cat:'Olive',name:'Olive #9',c:['#7A8A61','#D2B4DE','#F0F4C3']}
 ];
 
 const hex2rgb=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
@@ -131,7 +131,7 @@ function clearCustomVars(){CUSTOM_PROPS.forEach(p=>root.style.removeProperty(p))
 function applyTheme(id){
   const t=THEMES.find(x=>x.id===id)||THEMES[0];
   try{localStorage.setItem('vocab-theme',t.id)}catch(e){}
-  if(t.id==='light'||t.id==='dark'){clearCustomVars();root.dataset.theme=t.id;themeLabel();return}
+  if(t.id==='light'||t.id==='dark'){clearCustomVars();root.dataset.theme=t.id;return}
   root.dataset.theme='light';
   const[c1,c2,c3]=t.c;
   const sorted=[c1,c2,c3].sort((a,b)=>lum(b)-lum(a));
@@ -152,7 +152,23 @@ function applyTheme(id){
   };
   Object.entries(vars).forEach(([k,v])=>root.style.setProperty(k,v));
   const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.setAttribute('content',acc);
-  themeLabel();
+}
+const getGeminiKey=()=>{try{return (localStorage.getItem('vocab-gemini-key')||'').trim()}catch(e){return ''}};
+const setGeminiKey=k=>{try{k?localStorage.setItem('vocab-gemini-key',k.trim()):localStorage.removeItem('vocab-gemini-key')}catch(e){}};
+function openGeminiKeyModal(){
+  const curKey=getGeminiKey();
+  dlg.innerHTML=`<h2>✨ Gemini API Key</h2>
+  <p class="m">Enter your Gemini API Key (optional) for the highest accuracy when auto-filling IPA, part of speech, Vietnamese meaning, examples, collocations, synonyms, antonyms, and word family.</p>
+  <div class="row" style="margin:12px 0">
+    <input id="gkey" type="password" style="flex:1" placeholder="Paste Gemini API Key (AIza...)" value="${esc(curKey)}" autocomplete="off">
+    <button type="button" class="p" id="saveKey">Save</button>
+    ${curKey?'<button type="button" id="clrKey">Clear</button>':''}
+  </div>
+  <p id="kmsg" class="m" role="status">${curKey?'✅ Key saved in this browser. Auto-fill will use Gemini AI.':'Leave blank to use free dictionary fallback.'}</p>
+  <div class="row" style="margin-top:8px"><button onclick="dlg.close()">Close</button></div>`;
+  $('#saveKey').onclick=()=>{setGeminiKey($('#gkey').value);openGeminiKeyModal()};
+  const ck=$('#clrKey');if(ck)ck.onclick=()=>{setGeminiKey('');openGeminiKeyModal()};
+  if(!dlg.open)dlg.showModal();
 }
 let thCat='All';
 function openThemePicker(){
@@ -181,7 +197,7 @@ function list(){const all=allTags();
 $('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><input id="q" class="full" placeholder="Search word, meaning, tag" value="${esc(q)}"></div>
 <div class="row"><select id="ft"><option value="">All tags</option>${all.map(t=>`<option ${t===ft?'selected':''}>${esc(t)}</option>`).join('')}</select>
 <select id="fs"><option value="">All statuses</option>${['Learning','Learned'].map(t=>`<option ${t===fs?'selected':''}>${t}</option>`).join('')}</select>
-<button class="p" onclick="edit()">♡ Add word</button><button onclick="manageTags()">Manage tags</button></div><div id="items"></div><div class="card"><b>ᯓ★ Mastered progress: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
+<button class="p" onclick="edit()">♡ Add word</button><button onclick="manageTags()">Manage tags</button></div><div id="items"></div><div class="card"><b>♡ Mastered progress: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
 $('#q').oninput=e=>{q=e.target.value;items()};$('#ft').onchange=e=>{ft=e.target.value;items()};$('#fs').onchange=e=>{fs=e.target.value;items()};items()}
 function delWord(id,btn){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Confirm?';setTimeout(()=>{if(btn.isConnected&&btn.dataset.ok){delete btn.dataset.ok;btn.textContent='Delete'}},3000);return}words=words.filter(x=>x.id!==id);save();render()}
 function items(){const k=q.toLowerCase();const r=words.filter(w=>(w.term+' '+w.meaning+' '+w.tags).toLowerCase().includes(k)&&(!ft||tags(w).includes(ft))&&(!fs||status(w)===fs));
@@ -208,20 +224,161 @@ if(!dlg.open)dlg.showModal()}
 
 let samplerP;
 const sampler=()=>samplerP||=(window.claude&&claude.use?claude.use('sample'):Promise.resolve(null)).catch(()=>null);
+async function geminiLookup(t,key,existingEx){
+  const prompt=`Bạn là từ điển Anh - Việt. Từ hoặc cụm từ: ${JSON.stringify(t)}. Chọn nghĩa thông dụng nhất. Chỉ trả về JSON thuần với các khóa chuỗi: valid ("yes" hoặc "no" nếu không phải tiếng Anh đúng chính tả), suggestion (cách viết đúng nếu sai), ipa (Anh-Anh, có dấu /), pos (n, v, adj, adv, phr v, idiom...), meaning (tiếng Việt, ngắn gọn), examples (2 câu tiếng Anh tự nhiên, cách nhau bằng ký tự xuống dòng), colloc (3-5 collocation hoặc lưu ý sắc thái), syn (3-5 từ đồng nghĩa), ant (2-4 từ trái nghĩa nếu có), family (các từ trong word family kèm loại từ, vd: resilience (n), resiliently (adv)), exvi (bản dịch tiếng Việt của từng câu ví dụ, đúng thứ tự, mỗi câu một dòng).${existingEx?' Không viết ví dụ mới; exvi phải dịch đúng các câu sau: '+JSON.stringify(existingEx):''}`;
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})
+  });
+  if(!r.ok)throw new Error('Gemini API error '+r.status);
+  const j=await r.json();
+  const txt=j?.candidates?.[0]?.content?.parts?.[0]?.text||'';
+  return JSON.parse(txt);
+}
+async function freeDictLookup(t){
+  const res={ipa:'',pos:'',meaning:'',examples:'',exvi:'',syn:'',ant:'',colloc:'',family:''};
+  const posMap={noun:'n',verb:'v',adjective:'adj',adverb:'adv',pronoun:'pron',preposition:'prep',conjunction:'conj',interjection:'interj'};
+  const tr=async text=>{
+    try{
+      const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|vi`);
+      const j=await r.json();
+      return (j&&j.responseData&&j.responseData.translatedText)?j.responseData.translatedText:'';
+    }catch(e){return ''}
+  };
+  const dm=async path=>{
+    try{
+      const r=await fetch(`https://api.datamuse.com/words?${path}`);
+      return r.ok?await r.json():[];
+    }catch(e){return []}
+  };
+
+  const lower=t.toLowerCase().trim();
+  const base=lower.replace(/(ings?|ed|ers?|ors?|ness|ment|tion|ation|ity|ies|ly|al|ful|less|ous|ive|able|ible|ize|ise)$/,'');
+  const stem=base.length>=4?base:lower.slice(0,Math.max(3,Math.min(5,lower.length-1)));
+
+  const drPromise=fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(t)}`).then(r=>r.ok?r.json():null).catch(()=>null);
+  const synPromise=dm(`rel_syn=${encodeURIComponent(t)}&max=6`);
+  const antPromise=dm(`rel_ant=${encodeURIComponent(t)}&max=6`);
+  const jjbPromise=dm(`rel_jjb=${encodeURIComponent(t)}&max=5`);
+  const jjaPromise=dm(`rel_jja=${encodeURIComponent(t)}&max=5`);
+  const trgPromise=dm(`rel_trg=${encodeURIComponent(t)}&max=5`);
+  const famPromise=dm(`sp=${encodeURIComponent(stem)}*&md=p&max=25`);
+  const meanViPromise=tr(t);
+
+  const [dj,dmSyn,dmAnt,dmJjb,dmJja,dmTrg,dmFam,meanVi]=await Promise.all([drPromise,synPromise,antPromise,jjbPromise,jjaPromise,trgPromise,famPromise,meanViPromise]);
+  const entry=Array.isArray(dj)?dj[0]:null;
+
+  const syns=new Set();const ants=new Set();const exs=[];
+  if(entry){
+    res.ipa=entry.phonetic||(entry.phonetics&&entry.phonetics.find(p=>p.text)?.text)||'';
+    const meanings=entry.meanings||[];
+    if(meanings.length){
+      const m0=meanings[0];
+      res.pos=posMap[m0.partOfSpeech]||m0.partOfSpeech||'';
+      for(const m of meanings){
+        (m.synonyms||[]).forEach(s=>syns.add(s));
+        (m.antonyms||[]).forEach(a=>ants.add(a));
+        for(const d of (m.definitions||[])){
+          if(d.example&&exs.length<2)exs.push(d.example);
+          (d.synonyms||[]).forEach(s=>syns.add(s));
+          (d.antonyms||[]).forEach(a=>ants.add(a));
+        }
+      }
+      res.examples=exs.join('\n');
+    }
+  }
+
+  /* Supplement Synonyms & Antonyms from Datamuse */
+  (dmSyn||[]).forEach(x=>{if(x.word&&x.word.toLowerCase()!==lower)syns.add(x.word)});
+  if(!syns.size){
+    const ml=await dm(`ml=${encodeURIComponent(t)}&max=5`);
+    (ml||[]).forEach(x=>{if(x.word&&x.word.toLowerCase()!==lower)syns.add(x.word)});
+  }
+  (dmAnt||[]).forEach(x=>{if(x.word&&x.word.toLowerCase()!==lower)ants.add(x.word)});
+  if(!ants.size&&syns.size){
+    const firstSyn=[...syns][0];
+    const altAnt=await dm(`rel_ant=${encodeURIComponent(firstSyn)}&max=4`);
+    (altAnt||[]).forEach(x=>{if(x.word&&x.word.toLowerCase()!==lower)ants.add(x.word)});
+  }
+  res.syn=[...syns].slice(0,5).join(', ');
+  res.ant=[...ants].slice(0,5).join(', ');
+
+  /* Build Collocations from Datamuse (adj+noun or noun+adj) */
+  const col=[];
+  if(res.pos==='adj'){
+    (dmJja||[]).slice(0,4).forEach(x=>{if(x.word)col.push(`${t} ${x.word}`)});
+  }else if(res.pos==='n'){
+    (dmJjb||[]).slice(0,4).forEach(x=>{if(x.word)col.push(`${x.word} ${t}`)});
+  }
+  if(!col.length){
+    (dmJjb||[]).slice(0,3).forEach(x=>{if(x.word)col.push(`${x.word} ${t}`)});
+    (dmJja||[]).slice(0,3).forEach(x=>{if(x.word)col.push(`${t} ${x.word}`)});
+  }
+  if(!col.length){
+    (dmTrg||[]).slice(0,4).forEach(x=>{if(x.word&&x.word.toLowerCase()!==lower)col.push(x.word)});
+  }
+  res.colloc=[...new Set(col)].slice(0,5).join(', ');
+
+  /* Build Word family from Datamuse */
+  const fam=[];
+  const tagMap={n:'n',v:'v',adj:'adj',adv:'adv'};
+  (dmFam||[]).forEach(x=>{
+    const w=x.word;
+    if(!w||w.includes(' ')||w.toLowerCase()===lower||w.length<stem.length)return;
+    const tag=(x.tags||[]).find(tg=>tagMap[tg]);
+    if(tag&&fam.length<5)fam.push(`${w} (${tagMap[tag]})`);
+  });
+  if(!fam.length){
+    (dmFam||[]).forEach(x=>{
+      const w=x.word;
+      if(!w||w.includes(' ')||w.toLowerCase()===lower)return;
+      if(fam.length<4)fam.push(w);
+    });
+  }
+  res.family=fam.join(', ');
+
+  res.meaning=meanVi;
+  if(res.examples){
+    const exVis=await Promise.all(res.examples.split('\n').map(s=>tr(s)));
+    res.exvi=exVis.filter(Boolean).join('\n');
+  }
+  return res;
+}
 async function setupFill(auto){
 const term=$('#f_term'),btn=$('#fill'),note=$('#ai');let last='',busy=false;
+btn.hidden=false;
+const applyData=d=>{
+  F.forEach(f=>{
+    const el=$('#f_'+f);if(!el)return;
+    const x=Array.isArray(d[f])?d[f].join('\n'):d[f];
+    if(f!=='term'&&f!=='tags'&&!el.value.trim()&&typeof x==='string'&&x.trim())el.value=LIST.includes(f)?bul(f,x):x;
+  });
+};
 const run=async force=>{const t=term.value.trim();if(!t||busy||(!force&&(t===last||$('#f_meaning').value.trim())))return;
-const sample=await sampler();if(!sample||!term.isConnected)return;
 busy=true;btn.disabled=true;last=t;note.textContent='Looking up word…';
-try{const d=await sample.json(`Bạn là từ điển Anh - Việt. Từ hoặc cụm từ: ${JSON.stringify(t)}. Chọn nghĩa thông dụng nhất. Chỉ trả về JSON với các khóa chuỗi: valid ("yes" hoặc "no" nếu không phải tiếng Anh đúng chính tả), suggestion (cách viết đúng nếu sai), ipa (Anh-Anh, có dấu /), pos (n, v, adj, adv, phr v, idiom...), meaning (tiếng Việt, ngắn gọn), examples (2 câu tiếng Anh tự nhiên, cách nhau bằng ký tự xuống dòng), colloc, syn, ant, family, exvi (bản dịch tiếng Việt của từng câu ví dụ, đúng thứ tự, mỗi câu một dòng).${$('#f_examples').value.trim()?' Không viết ví dụ mới; exvi phải dịch đúng các câu sau: '+JSON.stringify($('#f_examples').value.trim()):''}`);
-if(!term.isConnected||term.value.trim()!==t)note.textContent='Word changed, please tap Auto-fill again.';
-else if(d.valid==='no')note.textContent='Word not recognized.'+(d.suggestion?' Did you mean: '+d.suggestion+'?':'');
-else{F.forEach(f=>{const el=$('#f_'+f);const x=Array.isArray(d[f])?d[f].join('\n'):d[f];if(f!=='term'&&f!=='tags'&&!el.value.trim()&&typeof x==='string')el.value=LIST.includes(f)?bul(f,x):x});note.textContent='Empty fields auto-filled by AI. Please double-check.'}
-}catch(e){note.textContent=e.code==='rate_limited'?'Rate limited, please try again shortly.':'Could not look up. Try Auto-fill again or enter manually.'}
+try{
+  const gkey=getGeminiKey();
+  const sample=!gkey?await sampler():null;
+  if(gkey){
+    const d=await geminiLookup(t,gkey,$('#f_examples').value.trim());
+    if(!term.isConnected||term.value.trim()!==t)note.textContent='Word changed, please tap Auto-fill again.';
+    else if(d.valid==='no')note.textContent='Word not recognized.'+(d.suggestion?' Did you mean: '+d.suggestion+'?':'');
+    else{applyData(d);note.textContent='Auto-filled by Gemini AI ✨. Please double-check.'}
+  }else if(sample){
+    const d=await sample.json(`Bạn là từ điển Anh - Việt. Từ hoặc cụm từ: ${JSON.stringify(t)}. Chọn nghĩa thông dụng nhất. Chỉ trả về JSON với các khóa chuỗi: valid ("yes" hoặc "no" nếu không phải tiếng Anh đúng chính tả), suggestion (cách viết đúng nếu sai), ipa (Anh-Anh, có dấu /), pos (n, v, adj, adv, phr v, idiom...), meaning (tiếng Việt, ngắn gọn), examples (2 câu tiếng Anh tự nhiên, cách nhau bằng ký tự xuống dòng), colloc, syn, ant, family, exvi (bản dịch tiếng Việt của từng câu ví dụ, đúng thứ tự, mỗi câu một dòng).${$('#f_examples').value.trim()?' Không viết ví dụ mới; exvi phải dịch đúng các câu sau: '+JSON.stringify($('#f_examples').value.trim()):''}`);
+    if(!term.isConnected||term.value.trim()!==t)note.textContent='Word changed, please tap Auto-fill again.';
+    else if(d.valid==='no')note.textContent='Word not recognized.'+(d.suggestion?' Did you mean: '+d.suggestion+'?':'');
+    else{applyData(d);note.textContent='Empty fields auto-filled by AI. Please double-check.'}
+  }else{
+    const d=await freeDictLookup(t);
+    if(!term.isConnected||term.value.trim()!==t)note.textContent='Word changed, please tap Auto-fill again.';
+    else{applyData(d);note.textContent='Auto-filled from dictionary. Add Gemini API Key in ✨ AI Key for max accuracy.'}
+  }
+}catch(e){
+  note.textContent=e&&e.code==='rate_limited'?'Rate limited, please try again shortly.':'Could not look up. Check your API key or try again.';
+}
 busy=false;btn.disabled=false};
-const sample=await sampler();if(!term.isConnected)return;
-if(!sample){note.textContent='Auto-fill is not available in this view; please enter manually.';return}
-btn.hidden=false;btn.onclick=()=>run(true);
+btn.onclick=()=>run(true);
 if(auto){term.onchange=()=>run(false);if(term.value)run(false)}}
 let extraTags=[];
 try{const a=JSON.parse(localStorage.getItem('vocab-tags'));if(Array.isArray(a))extraTags=a.map(String)}catch(e){}
@@ -287,11 +444,9 @@ $('#file').onchange=async e=>{if(e.target.files[0])$('#io').value=await e.target
 $('#im').onclick=()=>{try{const s=$('#io').value.trim().replace(/^\uFEFF/,'');const a=s[0]==='['?JSON.parse(s):parseCSV(s);let n=0;for(const o of a){if(!o.term||!o.meaning||words.some(w=>w.term.toLowerCase()===String(o.term).toLowerCase()&&w.pos===(o.pos||'')))continue;words.push(make(o));n++}save();$('#res').textContent=`Imported ${n} words, skipped ${a.length-n} rows (duplicate or missing word/meaning).`}catch(e){$('#res').textContent='Could not read data. Check your CSV or JSON format.'}}}
 function out(s){$('#io').value=s}
 const root=document.documentElement;
-const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-const themeLabel=()=>$('#theme').textContent=isDark()?'☀️':'🌙';
 $('#themeBtn').onclick=openThemePicker;
-$('#theme').onclick=()=>{const t=isDark()?'light':'dark';applyTheme(t)};
-(function(){let saved=null;try{saved=localStorage.getItem('vocab-theme')}catch(e){}if(saved)applyTheme(saved);else themeLabel()})();
+$('#aiBtn').onclick=openGeminiKeyModal;
+(function(){let saved=null;try{saved=localStorage.getItem('vocab-theme')}catch(e){}if(saved)applyTheme(saved)})();
 render();
 </script>
 <script>
