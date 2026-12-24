@@ -1,9 +1,6 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#a8558a">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>Sổ từ vựng</title>
 <meta name="claude:search" content="Sổ từ vựng tiếng Anh bằng giao diện tiếng Việt: lưu từ kèm IPA và ví dụ, ôn flashcard lặp lại ngắt quãng, làm bài kiểm tra, tô màu từ đã lưu trong đoạn văn. Giao diện sổ tay màu pastel, giấy kẻ ô, băng dính và trái tim, có chế độ tối.">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -64,11 +61,11 @@ $('#nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button class="${k===tab?
 $('#view').insertAdjacentHTML('afterbegin',`<h2 class="head">${tabs[tab]}</h2>`);
 if(!canSave)$('#view').insertAdjacentHTML('afterbegin','<p><mark>Không đọc được dữ liệu đã lưu, thay đổi lúc này sẽ không được ghi.</mark></p>')}
 
-function list(){const all=[...new Set(words.flatMap(tags))];
+function list(){const all=allTags();
 $('#view').innerHTML=`<div class="row"><input id="q" style="flex:1" placeholder="Tìm từ, nghĩa, tag" value="${esc(q)}">
 <select id="ft"><option value="">Mọi bộ</option>${all.map(t=>`<option ${t===ft?'selected':''}>${esc(t)}</option>`).join('')}</select>
 <select id="fs"><option value="">Mọi trạng thái</option>${['Mới','Đang học','Đã thuộc'].map(t=>`<option ${t===fs?'selected':''}>${t}</option>`).join('')}</select>
-<button class="p" onclick="edit()">♡ Thêm từ</button></div><div id="items"></div><div class="card"><b>♡ Tiến độ đã thuộc: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
+<button class="p" onclick="edit()">♡ Thêm từ</button><button onclick="manageTags()">Quản lý tag</button></div><div id="items"></div><div class="card"><b>♡ Tiến độ đã thuộc: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
 $('#q').oninput=e=>{q=e.target.value;items()};$('#ft').onchange=e=>{ft=e.target.value;items()};$('#fs').onchange=e=>{fs=e.target.value;items()};items()}
 function items(){const k=q.toLowerCase();const r=words.filter(w=>(w.term+' '+w.meaning+' '+w.tags).toLowerCase().includes(k)&&(!ft||tags(w).includes(ft))&&(!fs||status(w)===fs));
 $('#items').innerHTML=r.map(w=>`<div class="note"><div class="open" tabindex="0" role="button" onclick="detail('${esc(w.id)}')" onkeydown="if(event.key==='Enter')this.click()"><div class="w">${esc(w.term)}</div><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><div>${esc(w.meaning)}</div>${[status(w),...tags(w)].map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><p style="margin:10px 0 0">${spk(w.term)}</p></div>`).join('')||'<p>Chưa có từ nào khớp. Hãy đổi bộ lọc hoặc thêm từ mới.</p>'}
@@ -85,6 +82,7 @@ const bul=(f,s)=>parts(f,s).map(x=>'• '+x).join('\n');
 function edit(w,preset=''){const v=w||{term:preset};
 dlg.innerHTML=`<h2>${w?'Sửa từ':'Thêm từ'}</h2>${[0,1,2,3,4,10,5,6,7,8,9].map(i=>[F[i],i]).map(([f,i])=>`<label>${L[i]}${LIST.includes(f)?`<textarea id="f_${f}" rows="4">${esc(bul(f,v[f]))}</textarea>`:`<input id="f_${f}" value="${esc(v[f])}">`}</label>`).join('')}<p id="err" role="alert"></p><p id="ai" class="m" role="status"></p><div class="row"><button class="p" id="ok">Lưu từ</button><button id="fill" hidden>✨ Tự điền</button><button onclick="dlg.close()">Hủy</button></div>`;
 dlg.querySelectorAll('textarea').forEach(t=>t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();t.setRangeText('\n• ',t.selectionStart,t.selectionEnd,'end')}});
+tagPicker();
 setupFill(!w);
 $('#ok').onclick=()=>{const o={};F.forEach(f=>{const x=$('#f_'+f).value;o[f]=LIST.includes(f)?parts(f,x).join('\n'):x.trim()});if(!o.term||!o.meaning)return $('#err').textContent='Cần nhập từ và nghĩa.';
 if(words.some(x=>x!==w&&x.term.toLowerCase()===o.term.toLowerCase()&&x.pos===o.pos))return $('#err').textContent='Từ này (cùng loại từ) đã có trong kho.';
@@ -108,6 +106,26 @@ const sample=await sampler();if(!term.isConnected)return;
 if(!sample){note.textContent='Tự điền chưa dùng được ở chế độ xem này, hãy nhập tay.';return}
 btn.hidden=false;btn.onclick=()=>run(true);
 if(auto){term.onchange=()=>run(false);if(term.value)run(false)}}
+let extraTags=[];
+try{const a=JSON.parse(localStorage.getItem('vocab-tags'));if(Array.isArray(a))extraTags=a.map(String)}catch(e){}
+const saveTags=()=>{try{localStorage.setItem('vocab-tags',JSON.stringify(extraTags))}catch(e){}};
+const allTags=()=>[...new Set([...words.flatMap(tags),...extraTags])];
+function tagPicker(){const input=$('#f_tags'),all=allTags();if(!all.length)return;
+const box=document.createElement('div');box.className='row';input.parentElement.after(box);
+const draw=()=>{const on=tags({tags:input.value});box.innerHTML=all.map((t,i)=>`<button type="button" class="${on.includes(t)?'p':''}" aria-pressed="${on.includes(t)}" data-i="${i}">${esc(t)}</button>`).join('')};
+box.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const t=all[b.dataset.i],on=tags({tags:input.value});input.value=(on.includes(t)?on.filter(x=>x!==t):[...on,t]).join(', ');draw()};
+input.oninput=draw;draw()}
+function changeTag(old,neu){words.forEach(w=>{const a=tags(w);if(a.includes(old))w.tags=[...new Set(a.map(t=>t===old?neu:t).filter(Boolean))].join(', ')});if(ft===old)ft=neu;extraTags=[...new Set(extraTags.map(t=>t===old?neu:t).filter(Boolean))];saveTags();save();render();manageTags()}
+function manageTags(){const all=allTags();
+dlg.innerHTML=`<h2>Chỉnh sửa tag</h2><p class="m">Đổi trùng tên một tag khác sẽ gộp hai tag. Xóa tag không xóa từ.</p><div class="row"><input id="newtag" style="flex:1" placeholder="Tên tag mới" aria-label="Tên tag mới"><button class="p" id="addtag">Tạo tag</button></div><p id="tagmsg" class="m" role="status"></p>${all.map((t,i)=>`<div class="row" style="margin:12px 0" data-i="${i}"><input style="flex:1" aria-label="Tên tag" value="${esc(t)}"><span class="m">${words.filter(w=>tags(w).includes(t)).length} từ</span><button data-ren>Đổi tên</button><button data-del>Xóa</button></div>`).join('')||'<p>Chưa có tag nào. Hãy tạo tag ở ô trên.</p>'}<button onclick="dlg.close()">Đóng</button>`;
+const add=()=>{const n=$('#newtag').value.replace(/,/g,' ').trim();if(!n)return $('#tagmsg').textContent='Hãy nhập tên tag.';
+if(allTags().some(t=>t.toLowerCase()===n.toLowerCase()))return $('#tagmsg').textContent='Tag này đã có.';
+extraTags.push(n);saveTags();render();manageTags();$('#newtag').focus()};
+$('#addtag').onclick=add;$('#newtag').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add()}};
+dlg.querySelectorAll('[data-i]').forEach(r=>{const old=all[r.dataset.i],inp=r.querySelector('input'),del=r.querySelector('[data-del]');
+r.querySelector('[data-ren]').onclick=()=>{const n=inp.value.replace(/,/g,' ').trim();if(n&&n!==old)changeTag(old,n)};
+del.onclick=()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent='Bấm lần nữa để xóa'}else changeTag(old,'')}});
+if(!dlg.open)dlg.showModal()}
 function nextIvl(w,g){if(g===1)return 0;if(!w.reps)return g===4?4:1;if(w.reps===1)return{2:3,3:6,4:8}[g];return Math.max(w.ivl+1,Math.round(w.ivl*(g===2?1.2:g===3?w.ease:w.ease*1.3)))}
 function review(){if(!cur){cur=shuffle(due())[0];flipped=false}
 if(!cur){$('#view').innerHTML='<div class="card"><p class="w">Xong rồi!</p><p>Không còn từ đến hạn. Bạn có thể làm bài kiểm tra hoặc thêm từ mới.</p></div>';return}
@@ -158,10 +176,4 @@ try{const t=localStorage.getItem('vocab-theme');if(t==='light'||t==='dark')root.
 $('#theme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;themeLabel();try{localStorage.setItem('vocab-theme',t)}catch(e){}};
 themeLabel();
 render();
-</script>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
-</script>
-</body></html>
+</script></body></html>
