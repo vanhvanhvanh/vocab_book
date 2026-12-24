@@ -33,7 +33,7 @@ mark{background:var(--yellow);color:inherit;padding:0 4px;border-radius:4px}
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px 24px;width:min(560px,94vw)}dialog::backdrop{background:#3b2a5066}
 label{display:block;margin:8px 0;font-size:.9em}label>*{width:100%}label textarea{field-sizing:content;min-height:5em}.txt{white-space:pre-wrap;line-height:2}.txt span{cursor:pointer}
 </style></head><body><main>
-<header class="title"><h1>Vocab book</h1><div class="m">♡ a little more every day ♡</div><button id="theme" style="position:relative;z-index:1;margin-top:10px"></button></header><nav id="nav"></nav><section id="view"></section></main><dialog id="dlg"></dialog>
+<header class="title"><h1>Vocab book</h1><div class="m">⋆˚꩜｡ Studying is tiring, but not studying is even more exhausting ⋆.𐙚 ̊</div><button id="theme" style="position:relative;z-index:1;margin-top:10px"></button></header><nav id="nav"></nav><section id="view"></section></main><dialog id="dlg"></dialog>
 <script>
 const $=s=>document.querySelector(s),KEY='vocab-v1',DAY=864e5;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -68,7 +68,7 @@ function list(){const all=allTags();
 $('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><input id="q" class="full" placeholder="Search word, meaning, tag" value="${esc(q)}"></div>
 <div class="row"><select id="ft"><option value="">All tags</option>${all.map(t=>`<option ${t===ft?'selected':''}>${esc(t)}</option>`).join('')}</select>
 <select id="fs"><option value="">All statuses</option>${['Learning','Learned'].map(t=>`<option ${t===fs?'selected':''}>${t}</option>`).join('')}</select>
-<button class="p" onclick="edit()">♡ Add word</button><button onclick="manageTags()">Manage tags</button></div><div id="items"></div><div class="card"><b>♡ Learned progress: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
+<button class="p" onclick="edit()">♬ Add word</button><button onclick="manageTags()">Manage tags</button></div><div id="items"></div><div class="card"><b>♡ Learned progress: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
 $('#q').oninput=e=>{q=e.target.value;items()};$('#ft').onchange=e=>{ft=e.target.value;items()};$('#fs').onchange=e=>{fs=e.target.value;items()};items()}
 function items(){const k=q.toLowerCase();const r=words.filter(w=>(w.term+' '+w.meaning+' '+w.tags).toLowerCase().includes(k)&&(!ft||tags(w).includes(ft))&&(!fs||status(w)===fs));
 $('#items').innerHTML=r.map(w=>`<div class="note"><div class="open" tabindex="0" role="button" onclick="detail('${esc(w.id)}')" onkeydown="if(event.key==='Enter')this.click()"><div class="w">${esc(w.term)}</div><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><div>${esc(w.meaning)}</div>${[status(w),...tags(w)].map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><div class="row" style="margin:10px 0 0;justify-content:space-between">${spk(w.term)}<button type="button" aria-label="Delete" onclick="delWord(this,'${esc(w.id)}')">Delete</button></div></div>`).join('')||'<p>No matching words found. Try changing filters or adding a new word.</p>'}
@@ -175,7 +175,7 @@ $('#im').onclick=()=>{try{const s=$('#io').value.trim().replace(/^\uFEFF/,'');co
 function out(s){$('#io').value=s}
 const root=document.documentElement;
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-const themeLabel=()=>$('#theme').textContent=isDark()?'☀️ Light mode':'🌙 Dark mode';
+const themeLabel=()=>$('#theme').textContent=isDark()?'☀️':'🌙';
 try{const t=localStorage.getItem('vocab-theme');if(t==='light'||t==='dark')root.dataset.theme=t}catch(e){}
 $('#theme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;themeLabel();try{localStorage.setItem('vocab-theme',t)}catch(e){}};
 themeLabel();
