@@ -118,6 +118,65 @@ try{
     }
   }
 }catch(_){}
+
+const SYNC_KEY='vocab-sync-url';
+const getSyncUrl=()=>{try{return localStorage.getItem(SYNC_KEY)||''}catch(_){return ''}};
+const setSyncUrl=u=>{try{localStorage.setItem(SYNC_KEY,u.trim())}catch(_){}};
+async function pushCloud(){
+  const url=getSyncUrl().trim();
+  if(!url)return alertMsg('Chưa nhập Sync URL.');
+  const payload={
+    words,
+    tags:extraTags,
+    theme:(()=>{try{return localStorage.getItem('vocab-theme')||'light'}catch(_){return 'light'}})(),
+    updatedAt:new Date().toISOString()
+  };
+  const res=await fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(payload)
+  });
+  if(!res.ok)throw new Error('Push failed');
+  const txt=await res.text();
+  try{const j=JSON.parse(txt);if(j&&j.ok===false)throw new Error(j.error||'Push failed')}catch(_){}
+  try{localStorage.setItem(KEY+'-sync-ts',payload.updatedAt)}catch(_){}
+  $('#res').textContent=`Đã đẩy ${words.length} từ lên Sheet (${new Date().toLocaleTimeString()}).`;
+}
+async function pullCloud(){
+  const url=getSyncUrl().trim();
+  if(!url)return alertMsg('Chưa nhập Sync URL.');
+  const res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)throw new Error('Pull failed');
+  const data=await res.json();
+  if(!data||!Array.isArray(data.words))throw new Error('Invalid cloud data');
+  const normKey=w=>`${String(w.term||'').trim().toLowerCase()}__${String(w.pos||'').trim().toLowerCase()}`;
+  const map=new Map();
+  for(const w of words){
+    const item=make(w);
+    if(w.id)item.id=w.id;
+    map.set(normKey(item),item);
+  }
+  for(const raw of data.words){
+    if(!raw||!raw.term)continue;
+    const item=make(raw);
+    if(raw.id)item.id=raw.id;
+    const k=normKey(item);
+    const prev=map.get(k);
+    if(!prev){
+      map.set(k,item);
+    }else if((item.seen||0)>(prev.seen||0)||(item.due||0)>(prev.due||0)){
+      map.set(k,{...item,id:prev.id});
+    }
+  }
+  words=[...map.values()];
+  if(Array.isArray(data.tags)){
+    extraTags=[...new Set([...extraTags,...data.tags.map(String).filter(Boolean)])];
+    saveTags();
+  }
+  save();
+  render();
+  $('#res').textContent=`Đã kéo & gộp từ Sheet. Tổng hiện tại: ${words.length} từ.`;
+}
 const alertMsg=m=>{$('#dlg').innerHTML=`<p>${esc(m)}</p><button onclick="dlg.close()">Close</button>`;$('#dlg').showModal()};
 const dlg=$('#dlg');
 function say(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')==='en-GB');if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)}
@@ -470,9 +529,19 @@ function parseCSV(s){const rows=[[]];let c='',inq=false;for(let i=0;i<s.length;i
 const[h,...r]=rows;return r.filter(a=>a.some(Boolean)).map(a=>Object.fromEntries(h.map((k,i)=>[k.trim(),a[i]??''])))}
 function data(){$('#view').innerHTML=`<p>Data is stored only in this browser, so back up regularly. CSV can be imported into Google Sheets (File → Import).</p><div class="row"><button class="p" onclick="downloadBackup('json')">⬇ Download JSON</button><button onclick="downloadBackup('csv')">⬇ Download CSV</button><button onclick="out(toCSV())">Export CSV</button><button onclick="out(JSON.stringify(words,null,1))">Export JSON</button><button id="cp">Copy</button></div>
 <p class="m" id="bakinfo"></p>
+<div class="row" style="margin:8px 0">
+  <input id="syncUrl" class="full" placeholder="Dán Google Apps Script Web App URL (.../exec)">
+  <button id="saveSync">Lưu URL</button>
+  <button class="p" id="pullBtn">⬇ Pull</button>
+  <button id="pushBtn">⬆ Push</button>
+</div>
 <p><textarea id="io" rows="10" placeholder="Paste CSV or JSON here"></textarea></p><div class="row"><input type="file" id="file" accept=".csv,.json,.tsv,.txt"><button class="p" id="im">Import from above</button></div><p id="res" role="status"></p>`;
 const ts=(()=>{try{return localStorage.getItem(KEY+'-ts')}catch(_){return null}})();
 $('#bakinfo').textContent=`Auto-backup is active (localStorage + IndexedDB). Saved words: ${words.length}`+(ts?` • Last saved: ${new Date(ts).toLocaleString()}`:'');
+$('#syncUrl').value=getSyncUrl();
+$('#saveSync').onclick=()=>{setSyncUrl($('#syncUrl').value);$('#res').textContent='Đã lưu Sync URL cho thiết bị này.'};
+$('#pullBtn').onclick=async()=>{$('#res').textContent='Đang kéo dữ liệu từ Sheet…';try{await pullCloud()}catch(e){$('#res').textContent='Lỗi Pull. Kiểm tra lại URL & quyền Web App.'}};
+$('#pushBtn').onclick=async()=>{$('#res').textContent='Đang đẩy dữ liệu lên Sheet…';try{await pushCloud()}catch(e){$('#res').textContent='Lỗi Push. Kiểm tra lại URL & quyền Web App.'}};
 $('#cp').onclick=async()=>{const t=$('#io');t.select();try{await navigator.clipboard.writeText(t.value);$('#res').textContent='Copied.'}catch(e){$('#res').textContent='Text selected—please copy manually.'}};
 $('#file').onchange=async e=>{if(e.target.files[0])$('#io').value=await e.target.files[0].text()};
 $('#im').onclick=()=>{try{const s=$('#io').value.trim().replace(/^\uFEFF/,'');const a=s[0]==='['?JSON.parse(s):parseCSV(s);let n=0;for(const o of a){if(!o.term||!o.meaning||words.some(w=>w.term.toLowerCase()===String(o.term).toLowerCase()&&w.pos===(o.pos||'')))continue;words.push(make(o));n++}save();$('#res').textContent=`Imported ${n} words, skipped ${a.length-n} rows (duplicate or missing word/meaning).`}catch(e){$('#res').textContent='Could not read data. Check your CSV or JSON format.'}}}
