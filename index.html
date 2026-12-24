@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Vocab book</title>
-<meta name="claude:search" content="English vocabulary notebook: save words with IPA and examples, spaced repetition flashcards, quizzes, and highlight saved words in passages. Pastel notebook UI with grid paper, tape, hearts, and dark mode.">
+<meta name="claude:search" content="English vocabulary notebook: save words with IPA and Vietnamese meanings/translations, spaced-repetition flashcards, quiz, highlight saved words in reading passages. Pastel notebook UI with grid paper, tape, hearts, dark mode, and custom color themes.">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f5eefa;--card:#fffafd;--ink:#5b4b73;--mute:#75678c;--line:#e3d3ea;--grid:#8a6bb01a;--acc:#a8558a;--on:#fff;--pink:#fbeaf2;--blue:#e6f2fb;--lilac:#efe7fa;--green:#eaf5e4;--yellow:#fbefbd;--peach:#fbe8d8;--tape:#dcbfe3b0;--sh:#b79acb40;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -32,18 +32,27 @@ button{cursor:pointer;box-shadow:2px 3px 0 var(--sh)}.p{background:var(--acc);co
 mark{background:var(--yellow);color:inherit;padding:0 4px;border-radius:4px}
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px 24px;width:min(560px,94vw)}dialog::backdrop{background:#3b2a5066}
 label{display:block;margin:8px 0;font-size:.9em}label>*{width:100%}label textarea{field-sizing:content;min-height:5em}.txt{white-space:pre-wrap;line-height:2}.txt span{cursor:pointer}
+.th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0;max-height:55vh;overflow-y:auto;padding:4px}
+.th-card{display:grid;gap:6px;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);text-align:center;font-size:.82em;box-shadow:2px 2px 0 var(--sh)}
+.th-card.on{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}
+.th-sw{display:grid;grid-template-columns:repeat(3,1fr);height:24px;border-radius:6px;overflow:hidden;border:1px solid #0002}
 </style></head><body><main>
-<header class="title"><h1>Vocab book</h1><div class="m">⋆˚꩜｡ Studying is tiring, but not studying is even more exhausting ⋆.𐙚</div><button id="theme" style="position:relative;z-index:1;margin-top:10px"></button></header><nav id="nav"></nav><section id="view"></section></main><dialog id="dlg"></dialog>
+<header class="title"><h1>Vocab book</h1><div class="m">⋆˚꩜｡Studying is tiring, but not studying is even more exhausting✾⋆.˚</div>
+<div class="row" style="justify-content:center;position:relative;z-index:1;margin-top:10px">
+<button id="themeBtn">🎨</button>
+<button id="theme"></button>
+</div>
+</header><nav id="nav"></nav><section id="view"></section></main><dialog id="dlg"></dialog>
 <script>
 const $=s=>document.querySelector(s),KEY='vocab-v1',DAY=864e5;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const F=['term','ipa','pos','meaning','examples','tags','colloc','syn','ant','family','exvi'];
-const L=['Word / phrase','IPA pronunciation','Part of speech','Meaning','Examples (one per line)','Tags (comma-separated)','Collocation / nuance','Synonyms','Antonyms','Word family','Example translation (one per line)'];
+const L=['Word / phrase','IPA','Part of speech','Meaning (Tiếng Việt)','Examples (one sentence per line)','Tags (comma-separated)','Collocations / nuance','Synonyms','Antonyms','Word family','Example translation (Tiếng Việt, one per line)'];
 const make=o=>{const w={id:Math.random().toString(36).slice(2),reps:0,ivl:0,ease:2.5,due:0,seen:0};F.forEach(f=>w[f]=String(o[f]??''));for(const k of['reps','ivl','ease','due','seen'])if(o[k]!==undefined&&o[k]!==''&&isFinite(o[k]))w[k]=+o[k];return w};
 let words,canSave=true;
 try{const r=localStorage.getItem(KEY);if(r)words=JSON.parse(r).map(w=>({...make(w),id:w.id}))}catch(e){canSave=false}
 if(!words)words=[['resilient','/rɪˈzɪliənt/','adj','kiên cường, mau phục hồi','Children are often remarkably resilient.','IELTS','resilient economy','tough','fragile','resilience (n)','Trẻ em thường có khả năng phục hồi đáng kinh ngạc.'],['commute','/kəˈmjuːt/','v','đi lại giữa nhà và chỗ làm','I commute to work by bus.','Thường ngày','daily commute','travel','','commuter (n)','Tôi đi làm bằng xe buýt.'],['reluctant','/rɪˈlʌktənt/','adj','miễn cưỡng','She was reluctant to leave.','IELTS','reluctant to do sth','unwilling','eager','reluctance (n)','Cô ấy miễn cưỡng rời đi.'],['catch up','/ˌkætʃ ˈʌp/','phr v','hàn huyên; bắt kịp','Let’s catch up over coffee.','Giao tiếp','catch up with sb','','','','Mình đi uống cà phê hàn huyên nhé.']].map(a=>make(Object.fromEntries(F.map((f,i)=>[f,a[i]]))));
-const save=()=>{if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(words))}catch(e){alertMsg('Could not save. Please export your data to back it up.')}};
+const save=()=>{if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(words))}catch(e){alertMsg('Could not save. Please export your data to back up.')}};
 const alertMsg=m=>{$('#dlg').innerHTML=`<p>${esc(m)}</p><button onclick="dlg.close()">Close</button>`;$('#dlg').showModal()};
 const dlg=$('#dlg');
 function say(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')==='en-GB');if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)}
@@ -55,6 +64,110 @@ const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
 const spk=t=>`<button aria-label="Listen" data-say="${esc(t)}">🔊</button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
 
+/* ===== Color Themes (Default + filtered palettes) ===== */
+const THEMES=[
+{id:'light',cat:'Default',name:'Light Pastel',c:['#f5eefa','#fbeaf2','#a8558a']},
+{id:'dark',cat:'Default',name:'Dark Pastel',c:['#211a2e','#44273b','#f0a6d2']},
+
+
+{id:'lb1',cat:'Light Blue',name:'Light Blue #1',c:['#FCE4EC','#FFF9C4','#A2D2E2']},
+{id:'lb2',cat:'Light Blue',name:'Light Blue #2',c:['#9DE6F0','#E8F5E9','#FFF3E0']},
+{id:'lb5',cat:'Light Blue',name:'Light Blue #3',c:['#F5F5DC','#D1C4E9','#69BCD1']},
+{id:'lb7',cat:'Light Blue',name:'Light Blue #4',c:['#FFE0B2','#D2B4DE','#7BBBC8']},
+{id:'lb8',cat:'Light Blue',name:'Light Blue #5',c:['#CFD8DC','#A4C2CB','#F8D9E2']},
+
+
+{id:'wc1',cat:'Warm Color',name:'Warm #1',c:['#FFB76D','#F97940','#FFCCCC']},
+{id:'wc2',cat:'Warm Color',name:'Warm #2',c:['#EABD86','#F9E5CC','#ADCCD1']},
+{id:'wc3',cat:'Warm Color',name:'Warm #3',c:['#9FAF64','#FEA365','#FFD283']},
+{id:'wc4',cat:'Warm Color',name:'Warm #4',c:['#C8E4E8','#FBC9AE','#D8B69B']},
+{id:'wc5',cat:'Warm Color',name:'Warm #5',c:['#FFDB7B','#B9D672','#77C9C5']},
+{id:'wc7',cat:'Warm Color',name:'Warm #6',c:['#EEAC60','#AA695B','#FEE8DD']},
+{id:'wc8',cat:'Warm Color',name:'Warm #7',c:['#6C909E','#E6B16D','#EFA681']},
+{id:'wc9',cat:'Warm Color',name:'Warm #8',c:['#EAAF3E','#F6E2C7','#E8755B']},
+
+
+{id:'yw1',cat:'Yellow',name:'Yellow #1',c:['#43AC60','#FFC939','#DB6D24']},
+{id:'yw2',cat:'Yellow',name:'Yellow #2',c:['#FFDF79','#82BCC7','#E5C07E']},
+{id:'yw3',cat:'Yellow',name:'Yellow #3',c:['#FF7237','#FFD3C2','#F4E33A']},
+{id:'yw4',cat:'Yellow',name:'Yellow #4',c:['#4CA4F1','#FBEAA8','#AADBF9']},
+{id:'yw6',cat:'Yellow',name:'Yellow #5',c:['#FDBFBA','#C1DCD8','#FFF898']},
+{id:'yw7',cat:'Yellow',name:'Yellow #6',c:['#FFF188','#A9CD30','#C8BADD']},
+
+
+{id:'pg2',cat:'Paris Green',name:'Paris Green #1',c:['#C3E978','#00A381','#E9DBB6']},
+{id:'pg4',cat:'Paris Green',name:'Paris Green #2',c:['#E3E798','#00A381','#F1C1C2']},
+{id:'pg5',cat:'Paris Green',name:'Paris Green #3',c:['#00A381','#A5CF7B','#11887B']},
+{id:'pg6',cat:'Paris Green',name:'Paris Green #4',c:['#DC8A84','#E6E1DB','#00A381']},
+{id:'pg8',cat:'Paris Green',name:'Paris Green #5',c:['#C3A86D','#00A381','#DEE3C4']},
+{id:'pg9',cat:'Paris Green',name:'Paris Green #6',c:['#7381DB','#00A381','#86FB80']},
+
+
+{id:'sweet',cat:'Baby Pink',name:'Baby Pink #1',c:['#fff5f8','#ffd1e3','#e06396']},
+{id:'bp1',cat:'Baby Pink',name:'Baby Pink #2',c:['#F7C2AB','#FFF1DF','#FEE3D7']},
+{id:'bp2',cat:'Baby Pink',name:'Baby Pink #3',c:['#FEE3D7','#E6ED7E','#AFCF69']},
+{id:'bp3',cat:'Baby Pink',name:'Baby Pink #4',c:['#A0D9C5','#A1DADC','#FEE3D7']},
+{id:'bp4',cat:'Baby Pink',name:'Baby Pink #5',c:['#FEE3D7','#9FC2DD','#B9ABD3']},
+{id:'bp5',cat:'Baby Pink',name:'Baby Pink #6',c:['#F3A8A8','#FEE3D7','#D1D1A5']},
+{id:'bp6',cat:'Baby Pink',name:'Baby Pink #7',c:['#FEE3D7','#E8C1F4','#EDE3FF']},
+{id:'bp7',cat:'Baby Pink',name:'Baby Pink #8',c:['#EBDAC1','#FEE3D7','#EBC797']},
+
+/* Olive (removed #3, #6, #8) */
+{id:'ol1',cat:'Olive',name:'Olive #1',c:['#FFF9C4','#9ACD32','#FCE4EC']},
+{id:'ol2',cat:'Olive',name:'Olive #2',c:['#A2B07B','#FFF3E0','#E1F5FE']},
+{id:'ol4',cat:'Olive',name:'Olive #3',c:['#FFECB3','#8FBC8F','#E1BEE7']},
+{id:'ol5',cat:'Olive',name:'Olive #4',c:['#C6E9C4','#F5F5DC','#6B8E23']},
+{id:'ol7',cat:'Olive',name:'Olive #5',c:['#FFF1F5','#CFD8DC','#8A9A86']},
+{id:'ol9',cat:'Olive',name:'Olive #6',c:['#7A8A61','#D2B4DE','#F0F4C3']}
+];
+
+const hex2rgb=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+const rgb2hex=(r,g,b)=>'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return rgb2hex(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t)};
+const lum=h=>{const[r,g,b]=hex2rgb(h);return(0.299*r+0.587*g+0.114*b)/255};
+const CUSTOM_PROPS=['--bg','--card','--ink','--mute','--line','--grid','--acc','--on','--pink','--blue','--lilac','--green','--yellow','--peach','--tape','--sh'];
+
+function clearCustomVars(){CUSTOM_PROPS.forEach(p=>root.style.removeProperty(p))}
+function applyTheme(id){
+  const t=THEMES.find(x=>x.id===id)||THEMES[0];
+  try{localStorage.setItem('vocab-theme',t.id)}catch(e){}
+  if(t.id==='light'||t.id==='dark'){clearCustomVars();root.dataset.theme=t.id;themeLabel();return}
+  root.dataset.theme='light';
+  const[c1,c2,c3]=t.c;
+  const sorted=[c1,c2,c3].sort((a,b)=>lum(b)-lum(a));
+  const lightest=sorted[0],mid=sorted[1],darkest=sorted[2];
+  const bg=mix(lightest,'#ffffff',0.58);
+  const card=mix(lightest,'#ffffff',0.88);
+  const acc=lum(darkest)>0.62?mix(darkest,'#3a2b3d',0.38):darkest;
+  const ink=mix(acc,'#1f1624',0.55);
+  const mute=mix(ink,bg,0.38);
+  const line=mix(mid,acc,0.35);
+  const vars={
+    '--bg':bg,'--card':card,'--ink':ink,'--mute':mute,'--line':line,
+    '--grid':acc+'1c','--acc':acc,'--on':lum(acc)>0.62?'#231826':'#ffffff',
+    '--pink':mix(c1,'#ffffff',0.62),'--blue':mix(c2,'#ffffff',0.62),
+    '--lilac':mix(c3,'#ffffff',0.68),'--green':mix(mix(c1,c2,0.5),'#ffffff',0.66),
+    '--yellow':mix(c2,'#ffffff',0.52),'--peach':mix(c1,'#ffffff',0.52),
+    '--tape':mid+'99','--sh':acc+'30'
+  };
+  Object.entries(vars).forEach(([k,v])=>root.style.setProperty(k,v));
+  const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.setAttribute('content',acc);
+  themeLabel();
+}
+let thCat='All';
+function openThemePicker(){
+  const curId=(()=>{try{return localStorage.getItem('vocab-theme')}catch(e){return null}})()||'light';
+  const cats=['All',...new Set(THEMES.map(t=>t.cat))];
+  const list=THEMES.filter(t=>thCat==='All'||t.cat===thCat);
+  dlg.innerHTML=`<h2>🎨 Choose Theme</h2>
+  <div class="row" style="margin:10px 0">${cats.map(c=>`<button type="button" class="${c===thCat?'p':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div class="th-grid">${list.map(t=>`<button type="button" class="th-card ${t.id===curId?'on':''}" data-th="${t.id}"><div class="th-sw">${t.c.map(col=>`<span style="background:${col}"></span>`).join('')}</div><span>${esc(t.name)}</span></button>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><button onclick="dlg.close()">Close</button></div>`;
+  dlg.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{thCat=b.dataset.cat;openThemePicker()});
+  dlg.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);openThemePicker()});
+  if(!dlg.open)dlg.showModal();
+}
+
 let tab='list',q='',ft='',fs='',cur=null,flipped=false,quiz=null,mode='mc',passage='';
 const tabs={list:'Word bank',review:'Review',quiz:'Quiz',read:'Read',data:'Import / export'};
 function go(t){tab=t;cur=null;quiz=null;render()}
@@ -62,23 +175,23 @@ function render(){
 $('#nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button class="${k===tab?'p':''}" onclick="go('${k}')">${v}${k==='review'?` (${due().length})`:''}</button>`).join('');
 ({list,review,quiz:quizView,read,data})[tab]();
 $('#view').insertAdjacentHTML('afterbegin',`<h2 class="head">${tabs[tab]}</h2>`);
-if(!canSave)$('#view').insertAdjacentHTML('afterbegin','<p><mark>Could not read saved data; changes will not be persisted.</mark></p>')}
+if(!canSave)$('#view').insertAdjacentHTML('afterbegin','<p><mark>Could not read saved data; changes will not be saved.</mark></p>')}
 
 function list(){const all=allTags();
 $('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><input id="q" class="full" placeholder="Search word, meaning, tag" value="${esc(q)}"></div>
 <div class="row"><select id="ft"><option value="">All tags</option>${all.map(t=>`<option ${t===ft?'selected':''}>${esc(t)}</option>`).join('')}</select>
 <select id="fs"><option value="">All statuses</option>${['Learning','Learned'].map(t=>`<option ${t===fs?'selected':''}>${t}</option>`).join('')}</select>
-<button class="p" onclick="edit()">♬ Add word</button><button onclick="manageTags()">Manage tags</button></div><div id="items"></div><div class="card"><b>♡ Learned progress: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
+<button class="p" onclick="edit()">♡ Add word</button><button onclick="manageTags()">Manage tags</button></div><div id="items"></div><div class="card"><b>ᯓ★ Mastered progress: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
 $('#q').oninput=e=>{q=e.target.value;items()};$('#ft').onchange=e=>{ft=e.target.value;items()};$('#fs').onchange=e=>{fs=e.target.value;items()};items()}
+function delWord(id,btn){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Confirm?';setTimeout(()=>{if(btn.isConnected&&btn.dataset.ok){delete btn.dataset.ok;btn.textContent='Delete'}},3000);return}words=words.filter(x=>x.id!==id);save();render()}
 function items(){const k=q.toLowerCase();const r=words.filter(w=>(w.term+' '+w.meaning+' '+w.tags).toLowerCase().includes(k)&&(!ft||tags(w).includes(ft))&&(!fs||status(w)===fs));
-$('#items').innerHTML=r.map(w=>`<div class="note"><div class="open" tabindex="0" role="button" onclick="detail('${esc(w.id)}')" onkeydown="if(event.key==='Enter')this.click()"><div class="w">${esc(w.term)}</div><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><div>${esc(w.meaning)}</div>${[status(w),...tags(w)].map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><div class="row" style="margin:10px 0 0;justify-content:space-between">${spk(w.term)}<button type="button" aria-label="Delete" onclick="delWord(this,'${esc(w.id)}')">Delete</button></div></div>`).join('')||'<p>No matching words found. Try changing filters or adding a new word.</p>'}
-function delWord(btn,id){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Confirm?';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.ok;btn.textContent='Delete'}},3000);return}words=words.filter(x=>x.id!==id);save();render()}
+$('#items').innerHTML=r.map(w=>`<div class="note"><div class="open" tabindex="0" role="button" onclick="detail('${esc(w.id)}')" onkeydown="if(event.key==='Enter')this.click()"><div class="w">${esc(w.term)}</div><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><div>${esc(w.meaning)}</div>${[status(w),...tags(w)].map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><div class="row" style="margin:10px 0 0;justify-content:space-between">${spk(w.term)}<button onclick="delWord('${esc(w.id)}',this)" aria-label="Delete word">Delete</button></div></div>`).join('')||'<p>No matching words yet. Try another filter or add a new word.</p>'}
 const examples=w=>w.examples.split('\n').filter(s=>s.trim());
 const vi=(w,i)=>{const t=w.exvi.split('\n').filter(s=>s.trim())[i];return t?`<br><span class="m">${esc(t)}</span>`:''};
 function detail(id){const w=words.find(x=>x.id===id);
 dlg.innerHTML=`<div class="title"><h2>${esc(w.term)}</h2><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><p>${esc(w.meaning)}</p>${spk(w.term)}</div>${examples(w).length?`<div class="info"><div class="m">Examples</div><ul>${examples(w).map((x,i)=>`<li>${esc(x)} ${spk(x)}${vi(w,i)}</li>`).join('')}</ul></div>`:''}${[6,7,8,9,5].map(i=>w[F[i]]?`<div class="info"><div class="m">${L[i].split(' (')[0]}</div>${i===5?esc(w[F[i]]):`<ul>${w[F[i]].split(/[,;\n](?![^()]*\))/).filter(s=>s.trim()).map(s=>`<li>${esc(s.trim())}</li>`).join('')}</ul>`}</div>`:'').join('')}
 <div class="row"><button class="p" id="e">Edit</button><button id="d">Delete</button><button onclick="dlg.close()">Close</button></div>`;
-$('#e').onclick=()=>edit(w);$('#d').onclick=e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent='Click again to delete';return}words=words.filter(x=>x!==w);save();dlg.close();render()};
+$('#e').onclick=()=>edit(w);$('#d').onclick=e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent='Tap again to delete';return}words=words.filter(x=>x!==w);save();dlg.close();render()};
 if(!dlg.open)dlg.showModal()}
 const LIST=['examples','exvi','colloc','syn','ant','family'];
 const parts=(f,s)=>String(s||'').split(f.startsWith('ex')?/\n/:/[,;\n](?![^()]*\))/).map(x=>x.replace(/^\s*[•\-]\s*/,'').trim()).filter(Boolean);
@@ -89,7 +202,7 @@ dlg.querySelectorAll('textarea').forEach(t=>t.onkeydown=e=>{if(e.key==='Enter'&&
 tagPicker();
 setupFill(!w);
 $('#ok').onclick=()=>{const o={};F.forEach(f=>{const x=$('#f_'+f).value;o[f]=LIST.includes(f)?parts(f,x).join('\n'):x.trim()});if(!o.term||!o.meaning)return $('#err').textContent='Word and meaning are required.';
-if(words.some(x=>x!==w&&x.term.toLowerCase()===o.term.toLowerCase()&&x.pos===o.pos))return $('#err').textContent='This word (with the same part of speech) is already in your word bank.';
+if(words.some(x=>x!==w&&x.term.toLowerCase()===o.term.toLowerCase()&&x.pos===o.pos))return $('#err').textContent='This word (with the same part of speech) already exists.';
 w?Object.assign(w,o):words.unshift(make(o));save();dlg.close();render()};
 if(!dlg.open)dlg.showModal()}
 
@@ -101,10 +214,10 @@ const run=async force=>{const t=term.value.trim();if(!t||busy||(!force&&(t===las
 const sample=await sampler();if(!sample||!term.isConnected)return;
 busy=true;btn.disabled=true;last=t;note.textContent='Looking up word…';
 try{const d=await sample.json(`Bạn là từ điển Anh - Việt. Từ hoặc cụm từ: ${JSON.stringify(t)}. Chọn nghĩa thông dụng nhất. Chỉ trả về JSON với các khóa chuỗi: valid ("yes" hoặc "no" nếu không phải tiếng Anh đúng chính tả), suggestion (cách viết đúng nếu sai), ipa (Anh-Anh, có dấu /), pos (n, v, adj, adv, phr v, idiom...), meaning (tiếng Việt, ngắn gọn), examples (2 câu tiếng Anh tự nhiên, cách nhau bằng ký tự xuống dòng), colloc, syn, ant, family, exvi (bản dịch tiếng Việt của từng câu ví dụ, đúng thứ tự, mỗi câu một dòng).${$('#f_examples').value.trim()?' Không viết ví dụ mới; exvi phải dịch đúng các câu sau: '+JSON.stringify($('#f_examples').value.trim()):''}`);
-if(!term.isConnected||term.value.trim()!==t)note.textContent='Word changed, please click Auto-fill again.';
+if(!term.isConnected||term.value.trim()!==t)note.textContent='Word changed, please tap Auto-fill again.';
 else if(d.valid==='no')note.textContent='Word not recognized.'+(d.suggestion?' Did you mean: '+d.suggestion+'?':'');
-else{F.forEach(f=>{const el=$('#f_'+f);const x=Array.isArray(d[f])?d[f].join('\n'):d[f];if(f!=='term'&&f!=='tags'&&!el.value.trim()&&typeof x==='string')el.value=LIST.includes(f)?bul(f,x):x});note.textContent='Empty fields filled. AI-generated content—please double-check.'}
-}catch(e){note.textContent=e.code==='rate_limited'?'Too many requests, please try again in a few minutes.':'Lookup failed. You can click Auto-fill again or enter manually.'}
+else{F.forEach(f=>{const el=$('#f_'+f);const x=Array.isArray(d[f])?d[f].join('\n'):d[f];if(f!=='term'&&f!=='tags'&&!el.value.trim()&&typeof x==='string')el.value=LIST.includes(f)?bul(f,x):x});note.textContent='Empty fields auto-filled by AI. Please double-check.'}
+}catch(e){note.textContent=e.code==='rate_limited'?'Rate limited, please try again shortly.':'Could not look up. Try Auto-fill again or enter manually.'}
 busy=false;btn.disabled=false};
 const sample=await sampler();if(!term.isConnected)return;
 if(!sample){note.textContent='Auto-fill is not available in this view; please enter manually.';return}
@@ -121,18 +234,18 @@ box.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const t=all[b.
 input.oninput=draw;draw()}
 function changeTag(old,neu){words.forEach(w=>{const a=tags(w);if(a.includes(old))w.tags=[...new Set(a.map(t=>t===old?neu:t).filter(Boolean))].join(', ')});if(ft===old)ft=neu;extraTags=[...new Set(extraTags.map(t=>t===old?neu:t).filter(Boolean))];saveTags();save();render();manageTags()}
 function manageTags(){const all=allTags();
-dlg.innerHTML=`<h2>Edit tag</h2><div class="row" style="margin-top:12px"><input id="newtag" style="flex:1" placeholder="New tag name" aria-label="New tag name"><button class="p" id="addtag">New tag</button></div><p id="tagmsg" class="m" role="status"></p>${all.map((t,i)=>`<div class="row" style="margin:12px 0" data-i="${i}"><input style="flex:1" aria-label="Tag name" value="${esc(t)}"><button data-ren>Rename</button><button data-del>Delete</button></div>`).join('')||'<p>No tags yet. Create one above.</p>'}<button onclick="dlg.close()">Close</button>`;
+dlg.innerHTML=`<h2>Edit tags</h2><div class="row" style="margin-top:12px"><input id="newtag" style="flex:1" placeholder="New tag name" aria-label="New tag name"><button class="p" id="addtag">Add tag</button></div><p id="tagmsg" class="m" role="status"></p>${all.map((t,i)=>`<div class="row" style="margin:12px 0" data-i="${i}"><input style="flex:1" aria-label="Tag name" value="${esc(t)}"><button data-ren>Rename</button><button data-del>Delete</button></div>`).join('')||'<p>No tags yet. Create one above.</p>'}<button onclick="dlg.close()">Close</button>`;
 const add=()=>{const n=$('#newtag').value.replace(/,/g,' ').trim();if(!n)return $('#tagmsg').textContent='Please enter a tag name.';
 if(allTags().some(t=>t.toLowerCase()===n.toLowerCase()))return $('#tagmsg').textContent='This tag already exists.';
 extraTags.push(n);saveTags();render();manageTags();$('#newtag').focus()};
 $('#addtag').onclick=add;$('#newtag').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add()}};
 dlg.querySelectorAll('[data-i]').forEach(r=>{const old=all[r.dataset.i],inp=r.querySelector('input'),del=r.querySelector('[data-del]');
 r.querySelector('[data-ren]').onclick=()=>{const n=inp.value.replace(/,/g,' ').trim();if(n&&n!==old)changeTag(old,n)};
-del.onclick=()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent='Click again to delete'}else changeTag(old,'')}});
+del.onclick=()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent='Tap again to delete'}else changeTag(old,'')}});
 if(!dlg.open)dlg.showModal()}
 function nextIvl(w,g){if(g===1)return 0;if(!w.reps)return g===4?4:1;if(w.reps===1)return{2:3,3:6,4:8}[g];return Math.max(w.ivl+1,Math.round(w.ivl*(g===2?1.2:g===3?w.ease:w.ease*1.3)))}
 function review(){if(!cur){cur=shuffle(due())[0];flipped=false}
-if(!cur){$('#view').innerHTML='<div class="card"><p class="w">All done!</p><p>No words due for review. Try taking a quiz or adding new words.</p></div>';return}
+if(!cur){$('#view').innerHTML='<div class="card"><p class="w">All done!</p><p>No more words due. Try a quiz or add new words.</p></div>';return}
 const w=cur;$('#view').innerHTML=`<div class="card"><div class="w">${esc(w.term)}</div>${spk(w.term)}${flipped?`<p class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></p><p><mark>${esc(w.meaning)}</mark></p><p>${esc(examples(w)[0])}${vi(w,0)}</p>`:''}</div>
 <div class="row" style="justify-content:center">${flipped?['Again','Hard','Good','Easy'].map((n,i)=>`<button onclick="grade(${i+1})">${i+1}. ${n}<br><span class="m">${i?nextIvl(w,i+1)+' days':'review now'}</span></button>`).join(''):'<button class="p" onclick="flip()">Flip card (Space)</button>'}</div>`}
 function flip(){flipped=true;review()}
@@ -148,15 +261,15 @@ if(mode==='mc')quiz.opts=shuffle([w.meaning,...shuffle([...new Set(words.map(x=>
 if(mode==='cloze')quiz.text=examples(w).find(x=>re(w.term).test(x)).replace(re(w.term),'_____')}
 function quizView(){if(!quiz)newQ();
 const head=`<div class="row">${[['mc','Multiple choice'],['cloze','Fill in the blank'],['dict','Dictation']].map(([k,n])=>`<button class="${k===mode?'p':''}" onclick="mode='${k}';quiz=null;render()">${n}</button>`).join('')}</div>`;
-if(!quiz){$('#view').innerHTML=head+'<p>Not enough data. Multiple choice needs at least 2 different meanings; fill in the blank needs an example containing the exact word.</p>';return}
+if(!quiz){$('#view').innerHTML=head+'<p>Not enough data yet. Multiple choice needs at least 2 distinct meanings; fill in the blank needs an example containing the exact word.</p>';return}
 const{w,msg}=quiz;
 $('#view').innerHTML=head+`<div class="card">${mode==='mc'?`<div class="w">${esc(w.term)}</div>${spk(w.term)}`:mode==='cloze'?`<p>${esc(quiz.text)}</p><p class="m">Hint: ${esc(w.meaning)}</p>`:`<p>Listen and type the word</p>${spk(w.term)}`}</div>
-${mode==='mc'?quiz.opts.map((o,i)=>`<p><button class="full" onclick="answer(quiz.opts[${i}]===quiz.w.meaning)">${esc(o)}</button></p>`).join(''):'<div class="row"><input id="a" style="flex:1" autocomplete="off" autocapitalize="off" aria-label="Answer"><button class="p" id="chk">Check</button></div>'}
+${mode==='mc'?quiz.opts.map((o,i)=>`<p><button class="full" onclick="answer(quiz.opts[${i}]===quiz.w.meaning)">${esc(o)}</button></p>`).join(''):'<div class="row"><input id="a" style="flex:1" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="p" id="chk">Check</button></div>'}
 <p role="status">${msg}</p><button onclick="quiz=null;render()">Next</button>`;
 if(mode!=='mc'){const c=()=>{const v=$('#a').value;answer(v.trim().toLowerCase()===w.term.toLowerCase());$('#a').value=v};$('#chk').onclick=c;$('#a').onkeydown=e=>{if(e.key==='Enter')c()}}}
 function answer(ok){quiz.msg=ok?'✅ Correct!':`❌ Not quite. ${esc(quiz.w.term)}: ${esc(quiz.w.meaning)}`;quizView()}
 
-function read(){$('#view').innerHTML=`<p>Paste a passage or subtitles. Saved words are highlighted in yellow; click any word to view or save it.</p><textarea id="t" rows="5">${esc(passage)}</textarea><div id="out" class="txt"></div>`;
+function read(){$('#view').innerHTML=`<p>Paste a passage or subtitles. Saved words are highlighted in yellow; tap any word to view or save it.</p><textarea id="t" rows="5">${esc(passage)}</textarea><div id="out" class="txt"></div>`;
 $('#t').oninput=e=>{passage=e.target.value;mark()};mark()}
 function mark(){const terms=words.map(w=>w.term).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 const parts=passage.split(new RegExp(`(${terms.length?'(?<![A-Za-z])(?:'+terms.join('|')+')(?![A-Za-z])|':''}[A-Za-z][A-Za-z'’-]*)`,'i'));
@@ -167,18 +280,18 @@ const COLS=[...F,'reps','ivl','ease','due','seen'];
 const toCSV=()=>[COLS,...words.map(w=>COLS.map(c=>w[c]))].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
 function parseCSV(s){const rows=[[]];let c='',inq=false;for(let i=0;i<s.length;i++){const x=s[i];if(inq){if(x!=='"')c+=x;else if(s[i+1]==='"'){c+=x;i++}else inq=false}else if(x==='"')inq=true;else if(x===','||x==='\t'){rows.at(-1).push(c);c=''}else if(x==='\n'){rows.at(-1).push(c);c='';rows.push([])}else if(x!=='\r')c+=x}rows.at(-1).push(c);
 const[h,...r]=rows;return r.filter(a=>a.some(Boolean)).map(a=>Object.fromEntries(h.map((k,i)=>[k.trim(),a[i]??''])))}
-function data(){$('#view').innerHTML=`<p>Data is stored only in this browser, so back it up regularly. CSV can be imported into Google Sheets (File → Import).</p><div class="row"><button onclick="out(toCSV())">Export CSV</button><button onclick="out(JSON.stringify(words,null,1))">Export JSON</button><button id="cp">Copy</button></div>
-<p><textarea id="io" rows="10" placeholder="Paste CSV or JSON here"></textarea></p><div class="row"><input type="file" id="file" accept=".csv,.json,.tsv,.txt"><button class="p" id="im">Import from box above</button></div><p id="res" role="status"></p>`;
+function data(){$('#view').innerHTML=`<p>Data is stored only in this browser, so back up regularly. CSV can be imported into Google Sheets (File → Import).</p><div class="row"><button onclick="out(toCSV())">Export CSV</button><button onclick="out(JSON.stringify(words,null,1))">Export JSON</button><button id="cp">Copy</button></div>
+<p><textarea id="io" rows="10" placeholder="Paste CSV or JSON here"></textarea></p><div class="row"><input type="file" id="file" accept=".csv,.json,.tsv,.txt"><button class="p" id="im">Import from above</button></div><p id="res" role="status"></p>`;
 $('#cp').onclick=async()=>{const t=$('#io');t.select();try{await navigator.clipboard.writeText(t.value);$('#res').textContent='Copied.'}catch(e){$('#res').textContent='Text selected—please copy manually.'}};
 $('#file').onchange=async e=>{if(e.target.files[0])$('#io').value=await e.target.files[0].text()};
-$('#im').onclick=()=>{try{const s=$('#io').value.trim().replace(/^\uFEFF/,'');const a=s[0]==='['?JSON.parse(s):parseCSV(s);let n=0;for(const o of a){if(!o.term||!o.meaning||words.some(w=>w.term.toLowerCase()===String(o.term).toLowerCase()&&w.pos===(o.pos||'')))continue;words.push(make(o));n++}save();$('#res').textContent=`Imported ${n} words, skipped ${a.length-n} rows (duplicates or missing word/meaning).`}catch(e){$('#res').textContent='Could not parse. Please check your CSV or JSON format.'}}}
+$('#im').onclick=()=>{try{const s=$('#io').value.trim().replace(/^\uFEFF/,'');const a=s[0]==='['?JSON.parse(s):parseCSV(s);let n=0;for(const o of a){if(!o.term||!o.meaning||words.some(w=>w.term.toLowerCase()===String(o.term).toLowerCase()&&w.pos===(o.pos||'')))continue;words.push(make(o));n++}save();$('#res').textContent=`Imported ${n} words, skipped ${a.length-n} rows (duplicate or missing word/meaning).`}catch(e){$('#res').textContent='Could not read data. Check your CSV or JSON format.'}}}
 function out(s){$('#io').value=s}
 const root=document.documentElement;
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 const themeLabel=()=>$('#theme').textContent=isDark()?'☀️':'🌙';
-try{const t=localStorage.getItem('vocab-theme');if(t==='light'||t==='dark')root.dataset.theme=t}catch(e){}
-$('#theme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;themeLabel();try{localStorage.setItem('vocab-theme',t)}catch(e){}};
-themeLabel();
+$('#themeBtn').onclick=openThemePicker;
+$('#theme').onclick=()=>{const t=isDark()?'light':'dark';applyTheme(t)};
+(function(){let saved=null;try{saved=localStorage.getItem('vocab-theme')}catch(e){}if(saved)applyTheme(saved);else themeLabel()})();
 render();
 </script>
 <script>
