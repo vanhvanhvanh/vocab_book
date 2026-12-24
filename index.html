@@ -36,6 +36,7 @@ label{display:block;margin:8px 0;font-size:.9em}label>*{width:100%}label textare
 .th-card{display:grid;gap:6px;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);text-align:center;font-size:.82em;box-shadow:2px 2px 0 var(--sh)}
 .th-card.on{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}
 .th-sw{display:grid;grid-template-columns:repeat(3,1fr);height:24px;border-radius:6px;overflow:hidden;border:1px solid #0002}
+ul{list-style-type:"♢  "}
 </style></head><body><main>
 <header class="title"><h1>🦋🫧 Vocab book ⋆𐙚 ̊。</h1><div class="m">⋆˚꩜｡ Studying is tiring, but not studying is even more exhausting ✾⋆.˚</div>
 <div class="row" style="justify-content:center;position:relative;z-index:1;margin-top:10px">
@@ -45,9 +46,11 @@ label{display:block;margin:8px 0;font-size:.9em}label>*{width:100%}label textare
 <script>
 const $=s=>document.querySelector(s),KEY='vocab-v1',DAY=864e5;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plain=s=>String(s??'').replace(/\*\*([^*\n]+?)\*\*/g,'$1');
+const fmt=s=>esc(s).replace(/\*\*([^*\n]+?)\*\*/g,'<b>$1</b>');
 const F=['term','ipa','pos','meaning','examples','tags','colloc','syn','ant','family','exvi','note'];
 const L=['Word / phrase','IPA','Part of speech','Meaning (Tiếng Việt)','Examples (one sentence per line)','Tags (comma-separated)','Collocations / nuance','Synonyms','Antonyms','Word family','Example translation (Tiếng Việt, one per line)','Note'];
-const make=o=>{const w={id:Math.random().toString(36).slice(2),reps:0,ivl:0,ease:2.5,due:0,seen:0};F.forEach(f=>w[f]=String(o[f]??''));for(const k of['reps','ivl','ease','due','seen','m'])if(o[k]!==undefined&&o[k]!==''&&isFinite(o[k]))w[k]=+o[k];return w};
+const make=o=>{const w={id:Math.random().toString(36).slice(2),reps:0,ivl:0,ease:2.5,due:0,seen:0};F.forEach(f=>w[f]=String(o[f]??''));for(const k of['reps','ivl','ease','due','seen'])if(o[k]!==undefined&&o[k]!==''&&isFinite(o[k]))w[k]=+o[k];return w};
 let words,canSave=true;
 try{const r=localStorage.getItem(KEY);if(r)words=JSON.parse(r).map(w=>({...make(w),id:w.id}))}catch(e){canSave=false}
 if(!words)words=[['resilient','/rɪˈzɪliənt/','adj','kiên cường, mau phục hồi','Children are often remarkably resilient.','IELTS','resilient economy','tough','fragile','resilience (n)','Trẻ em thường có khả năng phục hồi đáng kinh ngạc.',''],['commute','/kəˈmjuːt/','v','đi lại giữa nhà và chỗ làm','I commute to work by bus.','Thường ngày','daily commute','travel','','commuter (n)','Tôi đi làm bằng xe buýt.',''],['reluctant','/rɪˈlʌktənt/','adj','miễn cưỡng','She was reluctant to leave.','IELTS','reluctant to do sth','unwilling','eager','reluctance (n)','Cô ấy miễn cưỡng rời đi.',''],['catch up','/ˌkætʃ ˈʌp/','phr v','hàn huyên; bắt kịp','Let’s catch up over coffee.','Giao tiếp','catch up with sb','','','','Mình đi uống cà phê hàn huyên nhé.','']].map(a=>make(Object.fromEntries(F.map((f,i)=>[f,a[i]]))));
@@ -77,23 +80,7 @@ function idbRestore(cb){
     };
   }catch(_){}
 }
-/* ===== Tự đồng bộ ===== */
-let fresh=false;try{fresh=!localStorage.getItem(KEY)&&!localStorage.getItem(KEY+'-bak')}catch(_){}
-const wkey=w=>`${String(w.term||'').trim().toLowerCase()}__${String(w.pos||'').trim().toLowerCase()}`;
-const sig=w=>JSON.stringify([...F,'reps','ivl','ease','due','seen'].map(f=>w[f]));
-let snap,deleted={},syncTimer,syncing=false,again=false;
-try{deleted=JSON.parse(localStorage.getItem(KEY+'-del'))||{}}catch(_){}
-const snapshot=()=>{snap=new Map(words.map(w=>[wkey(w),sig(w)]))};
-const saveDeleted=()=>{try{localStorage.setItem(KEY+'-del',JSON.stringify(deleted))}catch(_){}};
-function stamp(){
-  const now=Date.now(),keys=new Set();
-  for(const w of words){const k=wkey(w);keys.add(k);if(snap.get(k)!==sig(w)){w.m=now;fresh=false}}
-  for(const k of snap.keys())if(!keys.has(k)){deleted[k]=now;fresh=false}
-  saveDeleted();snapshot();
-}
-const schedule=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),3000)};
-snapshot();
-const persist=()=>{
+const save=()=>{
   if(!canSave)return;
   try{
     const raw=JSON.stringify(words);
@@ -103,7 +90,6 @@ const persist=()=>{
     try{localStorage.setItem(KEY+'-ts',new Date().toISOString())}catch(_){}
   }catch(e){alertMsg('Could not save. Please export your data to back up.')}
 };
-const save=()=>{if(!canSave)return;stamp();persist();schedule()};
 const downloadBackup=(fmt='json')=>{
   const isCsv=fmt==='csv';
   const content=isCsv?toCSV():JSON.stringify(words,null,2);
@@ -126,7 +112,6 @@ try{
           const arr=JSON.parse(raw);
           if(Array.isArray(arr)&&arr.length){
             words=arr.map(w=>({...make(w),id:w.id}));
-            snapshot();fresh=false;
             localStorage.setItem(KEY,raw);
             localStorage.setItem(KEY+'-bak',raw);
             render();
@@ -137,62 +122,6 @@ try{
   }
 }catch(_){}
 
-const SYNC_KEY='vocab-sync-url';
-const getSyncUrl=()=>{try{return localStorage.getItem(SYNC_KEY)||''}catch(_){return ''}};
-const setSyncUrl=u=>{try{localStorage.setItem(SYNC_KEY,u.trim())}catch(_){}};
-function note(t){
-  let el=$('#syncNote');
-  if(!el){el=document.createElement('div');el.id='syncNote';el.setAttribute('role','status');
-    el.style.cssText='position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:12px;opacity:.7;pointer-events:none;z-index:50';document.body.append(el)}
-  el.textContent=t;
-  const r=$('#res');if(r)r.textContent=t;
-}
-function merge(data){
-  for(const[k,t]of Object.entries(data.deleted||{}))deleted[k]=Math.max(deleted[k]||0,t);
-  if(fresh&&data.words.length){words=[];fresh=false}
-  const map=new Map(words.map(w=>[wkey(w),w]));
-  let changed=false;
-  for(const raw of data.words){
-    if(!raw||!raw.term)continue;
-    const item=make(raw);if(raw.id)item.id=raw.id;
-    const k=wkey(item),prev=map.get(k);
-    if(!prev){map.set(k,item);changed=true;continue}
-    const d=(item.m||0)-(prev.m||0);
-    if(d>0||(d===0&&((item.seen||0)>(prev.seen||0)||(item.due||0)>(prev.due||0)))){
-      if(sig(item)!==sig(prev))changed=true;
-      Object.assign(prev,item,{id:prev.id});
-    }
-  }
-  for(const[k,w]of map)if(deleted[k]&&deleted[k]>=(w.m||0)){map.delete(k);changed=true}
-  words=[...map.values()];
-  return changed;
-}
-const state=(ws,del,tg)=>JSON.stringify([ws.map(w=>wkey(w)+sig(w)+(w.m||0)).sort(),Object.entries(del||{}).sort(),[...(tg||[])].sort()]);
-async function syncNow(){
-  const url=getSyncUrl().trim();
-  if(!url||!canSave)return;
-  if(syncing){again=true;return}
-  syncing=true;note('Đang đồng bộ…');
-  try{
-    const res=await fetch(url,{cache:'no-store'});
-    const data=await res.json();
-    if(!data||!Array.isArray(data.words))throw new Error('Dữ liệu không hợp lệ');
-    const changed=merge(data);
-    const tg=[...new Set([...extraTags,...(data.tags||[]).map(String).filter(Boolean)])];
-    if(tg.length!==extraTags.length){extraTags=tg;saveTags()}
-    snapshot();saveDeleted();persist();
-    const busy=dlg.open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
-    if(changed&&!busy)render();
-    if(state(words,deleted,extraTags)!==state(data.words,data.deleted,data.tags)){
-      const push=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({words,deleted,tags:extraTags,updatedAt:new Date().toISOString()})});
-      const j=await push.json();
-      if(!j.ok)throw new Error(j.error||'Push lỗi');
-    }
-    note(`Đã đồng bộ ${new Date().toLocaleTimeString()}`);
-  }catch(e){note('Chưa đồng bộ được (kiểm tra mạng hoặc link)')}
-  finally{syncing=false;if(again){again=false;schedule()}}
-}
 const alertMsg=m=>{$('#dlg').innerHTML=`<p>${esc(m)}</p><button onclick="dlg.close()">Close</button>`;$('#dlg').showModal()};
 const dlg=$('#dlg');
 function say(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')==='en-GB');if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)}
@@ -323,23 +252,48 @@ $('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><input id="q" c
 <button class="p" onclick="edit()">♡ Add word</button><button onclick="manageTags()">Manage tags</button></div><div id="items"></div><div class="card"><b>ᯓ★ Mastered progress: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
 $('#q').oninput=e=>{q=e.target.value;items()};$('#ft').onchange=e=>{ft=e.target.value;items()};$('#fs').onchange=e=>{fs=e.target.value;items()};items()}
 function delWord(id,btn){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Confirm?';setTimeout(()=>{if(btn.isConnected&&btn.dataset.ok){delete btn.dataset.ok;btn.textContent='Delete'}},3000);return}words=words.filter(x=>x.id!==id);save();render()}
-function items(){const k=q.toLowerCase();const r=words.filter(w=>(w.term+' '+w.meaning+' '+w.tags).toLowerCase().includes(k)&&(!ft||tags(w).includes(ft))&&(!fs||status(w)===fs));
-$('#items').innerHTML=r.map(w=>`<div class="note"><div class="open" tabindex="0" role="button" onclick="detail('${esc(w.id)}')" onkeydown="if(event.key==='Enter')this.click()"><div class="w">${esc(w.term)}</div><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><div>${esc(w.meaning)}</div>${[status(w),...tags(w)].map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><div class="row" style="margin:10px 0 0;justify-content:space-between">${spk(w.term)}<button onclick="delWord('${esc(w.id)}',this)" aria-label="Delete word">Delete</button></div></div>`).join('')||'<p>No matching words yet. Try another filter or add a new word.</p>'}
+function items(){const k=q.toLowerCase();const r=words.filter(w=>(w.term+' '+plain(w.meaning)+' '+w.tags).toLowerCase().includes(k)&&(!ft||tags(w).includes(ft))&&(!fs||status(w)===fs));
+$('#items').innerHTML=r.map(w=>`<div class="note"><div class="open" tabindex="0" role="button" onclick="detail('${esc(w.id)}')" onkeydown="if(event.key==='Enter')this.click()"><div class="w">${esc(w.term)}</div><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><div>${fmt(w.meaning)}</div>${[status(w),...tags(w)].map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><div class="row" style="margin:10px 0 0;justify-content:space-between">${spk(w.term)}<button onclick="delWord('${esc(w.id)}',this)" aria-label="Delete word">Delete</button></div></div>`).join('')||'<p>No matching words yet. Try another filter or add a new word.</p>'}
 const examples=w=>w.examples.split('\n').filter(s=>s.trim());
-const vi=(w,i)=>{const t=w.exvi.split('\n').filter(s=>s.trim())[i];return t?`<br><span class="m">${esc(t)}</span>`:''};
+const vi=(w,i)=>{const t=w.exvi.split('\n').filter(s=>s.trim())[i];return t?`<br><span class="m">${fmt(t)}</span>`:''};
 function detail(id){const w=words.find(x=>x.id===id);
-dlg.innerHTML=`<div class="title"><h2>${esc(w.term)}</h2><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><p>${esc(w.meaning)}</p>${spk(w.term)}</div>${examples(w).length?`<div class="info"><div class="m">Examples</div><ul>${examples(w).map((x,i)=>`<li>${esc(x)} ${spk(x)}${vi(w,i)}</li>`).join('')}</ul></div>`:''}${[6,7,8,9,11,5].map(i=>w[F[i]]?`<div class="info"><div class="m">${L[i].split(' (')[0]}</div>${i===5||i===11?`<div style="white-space:pre-wrap">${esc(w[F[i]])}</div>`:`<ul>${w[F[i]].split(/[,;\n](?![^()]*\))/).filter(s=>s.trim()).map(s=>`<li>${esc(s.trim())}</li>`).join('')}</ul>`}</div>`:'').join('')}
+dlg.innerHTML=`<div class="title"><h2>${esc(w.term)}</h2><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><p>${fmt(w.meaning)}</p>${spk(w.term)}</div>${examples(w).length?`<div class="info"><div class="m">Examples</div><ul>${examples(w).map((x,i)=>`<li>${fmt(x)} ${spk(plain(x))}${vi(w,i)}</li>`).join('')}</ul></div>`:''}${[6,7,8,9,11,5].map(i=>w[F[i]]?`<div class="info"><div class="m">${L[i].split(' (')[0]}</div>${i===5||i===11?`<div style="white-space:pre-wrap">${fmt(w[F[i]])}</div>`:`<ul>${w[F[i]].split(/[,;\n](?![^()]*\))/).filter(s=>s.trim()).map(s=>`<li>${fmt(s.trim())}</li>`).join('')}</ul>`}</div>`:'').join('')}
 <div class="row"><button class="p" id="e">Edit</button><button id="d">Delete</button><button onclick="dlg.close()">Close</button></div>`;
 $('#e').onclick=()=>edit(w);$('#d').onclick=e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent='Tap again to delete';return}words=words.filter(x=>x!==w);save();dlg.close();render()};
 if(!dlg.open)dlg.showModal()}
 const LIST=['examples','exvi','colloc','syn','ant','family'];
-const parts=(f,s)=>String(s||'').split(f.startsWith('ex')?/\n/:/[,;\n](?![^()]*\))/).map(x=>x.replace(/^\s*[•\-]\s*/,'').trim()).filter(Boolean);
-const bul=(f,s)=>parts(f,s).map(x=>'• '+x).join('\n');
+const parts=(f,s)=>String(s||'').split(f.startsWith('ex')?/\n/:/[,;\n](?![^()]*\))/).map(x=>x.replace(/^\s*[•♢\-]\s*/,'').trim()).filter(Boolean);
+const bul=(f,s)=>parts(f,s).map(x=>'♢ '+x).join('\n');
+function boldTool(){
+  const fields=['meaning','examples','exvi','colloc','syn','ant','family','note'].map(f=>$('#f_'+f));
+  let last=null;
+  const toggle=()=>{
+    if(!last)return $('#err').textContent='Hãy bôi đen chữ cần in đậm trước.';
+    let a=last.selectionStart,b=last.selectionEnd;const v=last.value;
+    while(a<b&&/\s/.test(v[a]))a++;while(b>a&&/\s/.test(v[b-1]))b--;
+    if(a===b)return $('#err').textContent='Hãy bôi đen chữ cần in đậm trước.';
+    $('#err').textContent='';
+    if(v.slice(a-2,a)==='**'&&v.slice(b,b+2)==='**'){last.setRangeText(v.slice(a,b),a-2,b+2,'select')}
+    else{
+      const sel=v.slice(a,b),sep=['f_colloc','f_syn','f_ant','f_family'].includes(last.id)?/([,;\n]\s*(?:♢ )?)/:/(\n(?:♢ )?)/;
+      const out=sel.includes('**')?plain(sel):sel.split(sep).map((p,i)=>i%2||!p.trim()?p:`**${p}**`).join('');
+      last.setRangeText(out,a,b,'select');
+    }
+    last.focus();
+  };
+  const bar=document.createElement('div');bar.style.cssText='position:sticky;top:0;z-index:2';
+  const btn=document.createElement('button');btn.type='button';btn.innerHTML='<b>B</b> In đậm';
+  btn.onpointerdown=e=>e.preventDefault();btn.onclick=toggle;bar.append(btn);
+  dlg.querySelector('h2').after(bar);
+  fields.forEach(x=>{x.addEventListener('focus',()=>last=x);
+    x.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();last=x;toggle()}})});
+}
 function edit(w,preset=''){const v=w||{term:preset};
 dlg.innerHTML=`<h2>${w?'Edit word':'Add word'}</h2>${[0,1,2,3,4,10,5,6,7,8,9,11].map(i=>[F[i],i]).map(([f,i])=>`<label>${L[i]}${LIST.includes(f)||f==='note'?`<textarea id="f_${f}" rows="${f==='note'?3:4}">${esc(LIST.includes(f)?bul(f,v[f]):v[f])}</textarea>`:`<input id="f_${f}" value="${esc(v[f])}">`}</label>`).join('')}<p id="err" role="alert"></p><p id="ai" class="m" role="status"></p><div class="row"><button class="p" id="ok">Save word</button><button id="fill" hidden>✨ Auto-fill</button><button onclick="dlg.close()">Cancel</button></div>`;
-dlg.querySelectorAll('textarea').forEach(t=>{if(t.id==='f_note')return;t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();t.setRangeText('\n• ',t.selectionStart,t.selectionEnd,'end')}}});
+dlg.querySelectorAll('textarea').forEach(t=>{if(t.id==='f_note')return;t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();t.setRangeText('\n♢ ',t.selectionStart,t.selectionEnd,'end')}}});
 tagPicker();
 setupFill(!w);
+boldTool();
 $('#ok').onclick=()=>{const o={};F.forEach(f=>{const x=$('#f_'+f).value;o[f]=LIST.includes(f)?parts(f,x).join('\n'):x.trim()});if(!o.term||!o.meaning)return $('#err').textContent='Word and meaning are required.';
 if(words.some(x=>x!==w&&x.term.toLowerCase()===o.term.toLowerCase()&&x.pos===o.pos))return $('#err').textContent='This word (with the same part of speech) already exists.';
 w?Object.assign(w,o):words.unshift(make(o));save();dlg.close();render()};
@@ -509,7 +463,7 @@ if(!dlg.open)dlg.showModal()}
 function nextIvl(w,g){if(g===1)return 0;if(!w.reps)return g===4?4:1;if(w.reps===1)return{2:3,3:6,4:8}[g];return Math.max(w.ivl+1,Math.round(w.ivl*(g===2?1.2:g===3?w.ease:w.ease*1.3)))}
 function review(){if(!cur){cur=shuffle(due())[0];flipped=false}
 if(!cur){$('#view').innerHTML='<div class="card"><p class="w">All done!</p><p>No more words due. Try a quiz or add new words.</p></div>';return}
-const w=cur;$('#view').innerHTML=`<div class="card"><div class="w">${esc(w.term)}</div>${spk(w.term)}${flipped?`<p class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></p><p><mark>${esc(w.meaning)}</mark></p><p>${esc(examples(w)[0])}${vi(w,0)}</p>`:''}</div>
+const w=cur;$('#view').innerHTML=`<div class="card"><div class="w">${esc(w.term)}</div>${spk(w.term)}${flipped?`<p class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></p><p><mark>${fmt(w.meaning)}</mark></p><p>${fmt(examples(w)[0])}${vi(w,0)}</p>`:''}</div>
 <div class="row" style="justify-content:center">${flipped?['Again','Hard','Good','Easy'].map((n,i)=>`<button onclick="grade(${i+1})">${i+1}. ${n}<br><span class="m">${i?nextIvl(w,i+1)+' days':'review now'}</span></button>`).join(''):'<button class="p" onclick="flip()">Flip card (Space)</button>'}</div>`}
 function flip(){flipped=true;review()}
 function grade(g){const w=cur;w.ivl=nextIvl(w,g);w.reps=g===1?0:w.reps+1;w.ease=Math.max(1.3,w.ease+{1:-.2,2:-.15,3:0,4:.15}[g]);w.seen=1;
@@ -517,20 +471,20 @@ w.due=g===1?Date.now():new Date(Date.now()+w.ivl*DAY).setHours(0,0,0,0);save();c
 document.addEventListener('keydown',e=>{if(tab!=='review'||dlg.open||!cur||e.repeat)return;if(e.code==='Space'){e.preventDefault();if(!flipped)flip()}else if(flipped&&'1234'.includes(e.key))grade(+e.key)});
 
 const re=s=>new RegExp('(?<![A-Za-z])'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z])','i');
-function newQ(){let pool=mode==='cloze'?words.filter(w=>examples(w).some(x=>re(w.term).test(x))):words;
+function newQ(){let pool=mode==='cloze'?words.filter(w=>examples(w).some(x=>re(w.term).test(plain(x)))):words;
 if(!pool.length||(mode==='mc'&&new Set(words.map(w=>w.meaning)).size<2))return quiz=null;
 const w=shuffle(pool)[0];quiz={w,msg:''};
 if(mode==='mc')quiz.opts=shuffle([w.meaning,...shuffle([...new Set(words.map(x=>x.meaning))].filter(m=>m!==w.meaning)).slice(0,3)]);
-if(mode==='cloze')quiz.text=examples(w).find(x=>re(w.term).test(x)).replace(re(w.term),'_____')}
+if(mode==='cloze')quiz.text=examples(w).map(plain).find(x=>re(w.term).test(x)).replace(re(w.term),'_____')}
 function quizView(){if(!quiz)newQ();
 const head=`<div class="row">${[['mc','Multiple choice'],['cloze','Fill in the blank'],['dict','Dictation']].map(([k,n])=>`<button class="${k===mode?'p':''}" onclick="mode='${k}';quiz=null;render()">${n}</button>`).join('')}</div>`;
 if(!quiz){$('#view').innerHTML=head+'<p>Not enough data yet. Multiple choice needs at least 2 distinct meanings; fill in the blank needs an example containing the exact word.</p>';return}
 const{w,msg}=quiz;
-$('#view').innerHTML=head+`<div class="card">${mode==='mc'?`<div class="w">${esc(w.term)}</div>${spk(w.term)}`:mode==='cloze'?`<p>${esc(quiz.text)}</p><p class="m">Hint: ${esc(w.meaning)}</p>`:`<p>Listen and type the word</p>${spk(w.term)}`}</div>
-${mode==='mc'?quiz.opts.map((o,i)=>`<p><button class="full" onclick="answer(quiz.opts[${i}]===quiz.w.meaning)">${esc(o)}</button></p>`).join(''):'<div class="row"><input id="a" style="flex:1" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="p" id="chk">Check</button></div>'}
+$('#view').innerHTML=head+`<div class="card">${mode==='mc'?`<div class="w">${esc(w.term)}</div>${spk(w.term)}`:mode==='cloze'?`<p>${esc(quiz.text)}</p><p class="m">Hint: ${fmt(w.meaning)}</p>`:`<p>Listen and type the word</p>${spk(w.term)}`}</div>
+${mode==='mc'?quiz.opts.map((o,i)=>`<p><button class="full" onclick="answer(quiz.opts[${i}]===quiz.w.meaning)">${fmt(o)}</button></p>`).join(''):'<div class="row"><input id="a" style="flex:1" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="p" id="chk">Check</button></div>'}
 <p role="status">${msg}</p><button onclick="quiz=null;render()">Next</button>`;
 if(mode!=='mc'){const c=()=>{const v=$('#a').value;answer(v.trim().toLowerCase()===w.term.toLowerCase());$('#a').value=v};$('#chk').onclick=c;$('#a').onkeydown=e=>{if(e.key==='Enter')c()}}}
-function answer(ok){quiz.msg=ok?'✅ Correct!':`❌ Not quite. ${esc(quiz.w.term)}: ${esc(quiz.w.meaning)}`;quizView()}
+function answer(ok){quiz.msg=ok?'✅ Correct!':`❌ Not quite. ${esc(quiz.w.term)}: ${fmt(quiz.w.meaning)}`;quizView()}
 
 function read(){$('#view').innerHTML=`<p>Paste a passage or subtitles. Saved words are highlighted in yellow; tap any word to view or save it.</p><textarea id="t" rows="5">${esc(passage)}</textarea><div id="out" class="txt"></div>`;
 $('#t').oninput=e=>{passage=e.target.value;mark()};mark()}
@@ -545,17 +499,9 @@ function parseCSV(s){const rows=[[]];let c='',inq=false;for(let i=0;i<s.length;i
 const[h,...r]=rows;return r.filter(a=>a.some(Boolean)).map(a=>Object.fromEntries(h.map((k,i)=>[k.trim(),a[i]??''])))}
 function data(){$('#view').innerHTML=`<p>Data is stored only in this browser, so back up regularly. CSV can be imported into Google Sheets (File → Import).</p><div class="row"><button class="p" onclick="downloadBackup('json')">⬇ Download JSON</button><button onclick="downloadBackup('csv')">⬇ Download CSV</button><button onclick="out(toCSV())">Export CSV</button><button onclick="out(JSON.stringify(words,null,1))">Export JSON</button><button id="cp">Copy</button></div>
 <p class="m" id="bakinfo"></p>
-<div class="row" style="margin:8px 0">
-  <input id="syncUrl" class="full" placeholder="Dán Google Apps Script Web App URL (.../exec)">
-  <button id="saveSync">Lưu URL</button>
-  <button class="p" id="pullBtn">Đồng bộ ngay</button>
-</div>
 <p><textarea id="io" rows="10" placeholder="Paste CSV or JSON here"></textarea></p><div class="row"><input type="file" id="file" accept=".csv,.json,.tsv,.txt"><button class="p" id="im">Import from above</button></div><p id="res" role="status"></p>`;
 const ts=(()=>{try{return localStorage.getItem(KEY+'-ts')}catch(_){return null}})();
 $('#bakinfo').textContent=`Auto-backup is active (localStorage + IndexedDB). Saved words: ${words.length}`+(ts?` • Last saved: ${new Date(ts).toLocaleString()}`:'');
-$('#syncUrl').value=getSyncUrl();
-$('#saveSync').onclick=()=>{setSyncUrl($('#syncUrl').value);syncNow()};
-$('#pullBtn').onclick=()=>syncNow();
 $('#cp').onclick=async()=>{const t=$('#io');t.select();try{await navigator.clipboard.writeText(t.value);$('#res').textContent='Copied.'}catch(e){$('#res').textContent='Text selected—please copy manually.'}};
 $('#file').onchange=async e=>{if(e.target.files[0])$('#io').value=await e.target.files[0].text()};
 $('#im').onclick=()=>{try{const s=$('#io').value.trim().replace(/^\uFEFF/,'');const a=s[0]==='['?JSON.parse(s):parseCSV(s);let n=0;for(const o of a){if(!o.term||!o.meaning||words.some(w=>w.term.toLowerCase()===String(o.term).toLowerCase()&&w.pos===(o.pos||'')))continue;words.push(make(o));n++}save();$('#res').textContent=`Imported ${n} words, skipped ${a.length-n} rows (duplicate or missing word/meaning).`}catch(e){$('#res').textContent='Could not read data. Check your CSV or JSON format.'}}}
@@ -564,9 +510,6 @@ const root=document.documentElement;
 $('#themeBtn').onclick=openThemePicker;
 (function(){let saved=null;try{saved=localStorage.getItem('vocab-theme')}catch(e){}if(saved)applyTheme(saved)})();
 render();
-syncNow();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
-addEventListener('online',()=>syncNow());
 </script>
 <script>
   if (navigator.storage && navigator.storage.persist) {
