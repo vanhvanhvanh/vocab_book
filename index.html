@@ -37,7 +37,7 @@ label{display:block;margin:8px 0;font-size:.9em}label>*{width:100%}label textare
 .th-card.on{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}
 .th-sw{display:grid;grid-template-columns:repeat(3,1fr);height:24px;border-radius:6px;overflow:hidden;border:1px solid #0002}
 </style></head><body><main>
-<header class="title"><h1>Vocab book</h1><div class="m">♡ a little more every day ♡</div>
+<header class="title"><h1>🦋🫧 Vocab book ⋆𐙚 ̊。</h1><div class="m">⋆˚꩜｡ Studying is tiring, but not studying is even more exhausting ✾⋆.˚</div>
 <div class="row" style="justify-content:center;position:relative;z-index:1;margin-top:10px">
 <button id="themeBtn">🎨 Theme</button>
 <button id="aiBtn">✨ AI Key</button>
@@ -197,7 +197,7 @@ function list(){const all=allTags();
 $('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><input id="q" class="full" placeholder="Search word, meaning, tag" value="${esc(q)}"></div>
 <div class="row"><select id="ft"><option value="">All tags</option>${all.map(t=>`<option ${t===ft?'selected':''}>${esc(t)}</option>`).join('')}</select>
 <select id="fs"><option value="">All statuses</option>${['Learning','Learned'].map(t=>`<option ${t===fs?'selected':''}>${t}</option>`).join('')}</select>
-<button class="p" onclick="edit()">♡ Add word</button><button onclick="manageTags()">Manage tags</button></div><div id="items"></div><div class="card"><b>♡ Mastered progress: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
+<button class="p" onclick="edit()">♡ Add word</button><button onclick="manageTags()">Manage tags</button></div><div id="items"></div><div class="card"><b>ᯓ★ Mastered progress: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
 $('#q').oninput=e=>{q=e.target.value;items()};$('#ft').onchange=e=>{ft=e.target.value;items()};$('#fs').onchange=e=>{fs=e.target.value;items()};items()}
 function delWord(id,btn){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Confirm?';setTimeout(()=>{if(btn.isConnected&&btn.dataset.ok){delete btn.dataset.ok;btn.textContent='Delete'}},3000);return}words=words.filter(x=>x.id!==id);save();render()}
 function items(){const k=q.toLowerCase();const r=words.filter(w=>(w.term+' '+w.meaning+' '+w.tags).toLowerCase().includes(k)&&(!ft||tags(w).includes(ft))&&(!fs||status(w)===fs));
