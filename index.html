@@ -47,7 +47,7 @@ const $=s=>document.querySelector(s),KEY='vocab-v1',DAY=864e5;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const F=['term','ipa','pos','meaning','examples','tags','colloc','syn','ant','family','exvi','note'];
 const L=['Word / phrase','IPA','Part of speech','Meaning (Tiếng Việt)','Examples (one sentence per line)','Tags (comma-separated)','Collocations / nuance','Synonyms','Antonyms','Word family','Example translation (Tiếng Việt, one per line)','Note'];
-const make=o=>{const w={id:Math.random().toString(36).slice(2),reps:0,ivl:0,ease:2.5,due:0,seen:0};F.forEach(f=>w[f]=String(o[f]??''));for(const k of['reps','ivl','ease','due','seen'])if(o[k]!==undefined&&o[k]!==''&&isFinite(o[k]))w[k]=+o[k];return w};
+const make=o=>{const w={id:Math.random().toString(36).slice(2),reps:0,ivl:0,ease:2.5,due:0,seen:0};F.forEach(f=>w[f]=String(o[f]??''));for(const k of['reps','ivl','ease','due','seen','m'])if(o[k]!==undefined&&o[k]!==''&&isFinite(o[k]))w[k]=+o[k];return w};
 let words,canSave=true;
 try{const r=localStorage.getItem(KEY);if(r)words=JSON.parse(r).map(w=>({...make(w),id:w.id}))}catch(e){canSave=false}
 if(!words)words=[['resilient','/rɪˈzɪliənt/','adj','kiên cường, mau phục hồi','Children are often remarkably resilient.','IELTS','resilient economy','tough','fragile','resilience (n)','Trẻ em thường có khả năng phục hồi đáng kinh ngạc.',''],['commute','/kəˈmjuːt/','v','đi lại giữa nhà và chỗ làm','I commute to work by bus.','Thường ngày','daily commute','travel','','commuter (n)','Tôi đi làm bằng xe buýt.',''],['reluctant','/rɪˈlʌktənt/','adj','miễn cưỡng','She was reluctant to leave.','IELTS','reluctant to do sth','unwilling','eager','reluctance (n)','Cô ấy miễn cưỡng rời đi.',''],['catch up','/ˌkætʃ ˈʌp/','phr v','hàn huyên; bắt kịp','Let’s catch up over coffee.','Giao tiếp','catch up with sb','','','','Mình đi uống cà phê hàn huyên nhé.','']].map(a=>make(Object.fromEntries(F.map((f,i)=>[f,a[i]]))));
@@ -77,7 +77,23 @@ function idbRestore(cb){
     };
   }catch(_){}
 }
-const save=()=>{
+/* ===== Tự đồng bộ ===== */
+let fresh=false;try{fresh=!localStorage.getItem(KEY)&&!localStorage.getItem(KEY+'-bak')}catch(_){}
+const wkey=w=>`${String(w.term||'').trim().toLowerCase()}__${String(w.pos||'').trim().toLowerCase()}`;
+const sig=w=>JSON.stringify([...F,'reps','ivl','ease','due','seen'].map(f=>w[f]));
+let snap,deleted={},syncTimer,syncing=false,again=false;
+try{deleted=JSON.parse(localStorage.getItem(KEY+'-del'))||{}}catch(_){}
+const snapshot=()=>{snap=new Map(words.map(w=>[wkey(w),sig(w)]))};
+const saveDeleted=()=>{try{localStorage.setItem(KEY+'-del',JSON.stringify(deleted))}catch(_){}};
+function stamp(){
+  const now=Date.now(),keys=new Set();
+  for(const w of words){const k=wkey(w);keys.add(k);if(snap.get(k)!==sig(w)){w.m=now;fresh=false}}
+  for(const k of snap.keys())if(!keys.has(k)){deleted[k]=now;fresh=false}
+  saveDeleted();snapshot();
+}
+const schedule=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),3000)};
+snapshot();
+const persist=()=>{
   if(!canSave)return;
   try{
     const raw=JSON.stringify(words);
@@ -87,6 +103,7 @@ const save=()=>{
     try{localStorage.setItem(KEY+'-ts',new Date().toISOString())}catch(_){}
   }catch(e){alertMsg('Could not save. Please export your data to back up.')}
 };
+const save=()=>{if(!canSave)return;stamp();persist();schedule()};
 const downloadBackup=(fmt='json')=>{
   const isCsv=fmt==='csv';
   const content=isCsv?toCSV():JSON.stringify(words,null,2);
@@ -109,6 +126,7 @@ try{
           const arr=JSON.parse(raw);
           if(Array.isArray(arr)&&arr.length){
             words=arr.map(w=>({...make(w),id:w.id}));
+            snapshot();fresh=false;
             localStorage.setItem(KEY,raw);
             localStorage.setItem(KEY+'-bak',raw);
             render();
@@ -122,60 +140,58 @@ try{
 const SYNC_KEY='vocab-sync-url';
 const getSyncUrl=()=>{try{return localStorage.getItem(SYNC_KEY)||''}catch(_){return ''}};
 const setSyncUrl=u=>{try{localStorage.setItem(SYNC_KEY,u.trim())}catch(_){}};
-async function pushCloud(){
-  const url=getSyncUrl().trim();
-  if(!url)return alertMsg('Chưa nhập Sync URL.');
-  const payload={
-    words,
-    tags:extraTags,
-    theme:(()=>{try{return localStorage.getItem('vocab-theme')||'light'}catch(_){return 'light'}})(),
-    updatedAt:new Date().toISOString()
-  };
-  const res=await fetch(url,{
-    method:'POST',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify(payload)
-  });
-  if(!res.ok)throw new Error('Push failed');
-  const txt=await res.text();
-  try{const j=JSON.parse(txt);if(j&&j.ok===false)throw new Error(j.error||'Push failed')}catch(_){}
-  try{localStorage.setItem(KEY+'-sync-ts',payload.updatedAt)}catch(_){}
-  $('#res').textContent=`Đã đẩy ${words.length} từ lên Sheet (${new Date().toLocaleTimeString()}).`;
+function note(t){
+  let el=$('#syncNote');
+  if(!el){el=document.createElement('div');el.id='syncNote';el.setAttribute('role','status');
+    el.style.cssText='position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:12px;opacity:.7;pointer-events:none;z-index:50';document.body.append(el)}
+  el.textContent=t;
+  const r=$('#res');if(r)r.textContent=t;
 }
-async function pullCloud(){
-  const url=getSyncUrl().trim();
-  if(!url)return alertMsg('Chưa nhập Sync URL.');
-  const res=await fetch(url,{cache:'no-store'});
-  if(!res.ok)throw new Error('Pull failed');
-  const data=await res.json();
-  if(!data||!Array.isArray(data.words))throw new Error('Invalid cloud data');
-  const normKey=w=>`${String(w.term||'').trim().toLowerCase()}__${String(w.pos||'').trim().toLowerCase()}`;
-  const map=new Map();
-  for(const w of words){
-    const item=make(w);
-    if(w.id)item.id=w.id;
-    map.set(normKey(item),item);
-  }
+function merge(data){
+  for(const[k,t]of Object.entries(data.deleted||{}))deleted[k]=Math.max(deleted[k]||0,t);
+  if(fresh&&data.words.length){words=[];fresh=false}
+  const map=new Map(words.map(w=>[wkey(w),w]));
+  let changed=false;
   for(const raw of data.words){
     if(!raw||!raw.term)continue;
-    const item=make(raw);
-    if(raw.id)item.id=raw.id;
-    const k=normKey(item);
-    const prev=map.get(k);
-    if(!prev){
-      map.set(k,item);
-    }else if((item.seen||0)>(prev.seen||0)||(item.due||0)>(prev.due||0)){
-      map.set(k,{...item,id:prev.id});
+    const item=make(raw);if(raw.id)item.id=raw.id;
+    const k=wkey(item),prev=map.get(k);
+    if(!prev){map.set(k,item);changed=true;continue}
+    const d=(item.m||0)-(prev.m||0);
+    if(d>0||(d===0&&((item.seen||0)>(prev.seen||0)||(item.due||0)>(prev.due||0)))){
+      if(sig(item)!==sig(prev))changed=true;
+      Object.assign(prev,item,{id:prev.id});
     }
   }
+  for(const[k,w]of map)if(deleted[k]&&deleted[k]>=(w.m||0)){map.delete(k);changed=true}
   words=[...map.values()];
-  if(Array.isArray(data.tags)){
-    extraTags=[...new Set([...extraTags,...data.tags.map(String).filter(Boolean)])];
-    saveTags();
-  }
-  save();
-  render();
-  $('#res').textContent=`Đã kéo & gộp từ Sheet. Tổng hiện tại: ${words.length} từ.`;
+  return changed;
+}
+const state=(ws,del,tg)=>JSON.stringify([ws.map(w=>wkey(w)+sig(w)+(w.m||0)).sort(),Object.entries(del||{}).sort(),[...(tg||[])].sort()]);
+async function syncNow(){
+  const url=getSyncUrl().trim();
+  if(!url||!canSave)return;
+  if(syncing){again=true;return}
+  syncing=true;note('Đang đồng bộ…');
+  try{
+    const res=await fetch(url,{cache:'no-store'});
+    const data=await res.json();
+    if(!data||!Array.isArray(data.words))throw new Error('Dữ liệu không hợp lệ');
+    const changed=merge(data);
+    const tg=[...new Set([...extraTags,...(data.tags||[]).map(String).filter(Boolean)])];
+    if(tg.length!==extraTags.length){extraTags=tg;saveTags()}
+    snapshot();saveDeleted();persist();
+    const busy=dlg.open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+    if(changed&&!busy)render();
+    if(state(words,deleted,extraTags)!==state(data.words,data.deleted,data.tags)){
+      const push=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({words,deleted,tags:extraTags,updatedAt:new Date().toISOString()})});
+      const j=await push.json();
+      if(!j.ok)throw new Error(j.error||'Push lỗi');
+    }
+    note(`Đã đồng bộ ${new Date().toLocaleTimeString()}`);
+  }catch(e){note('Chưa đồng bộ được (kiểm tra mạng hoặc link)')}
+  finally{syncing=false;if(again){again=false;schedule()}}
 }
 const alertMsg=m=>{$('#dlg').innerHTML=`<p>${esc(m)}</p><button onclick="dlg.close()">Close</button>`;$('#dlg').showModal()};
 const dlg=$('#dlg');
@@ -532,16 +548,14 @@ function data(){$('#view').innerHTML=`<p>Data is stored only in this browser, so
 <div class="row" style="margin:8px 0">
   <input id="syncUrl" class="full" placeholder="Dán Google Apps Script Web App URL (.../exec)">
   <button id="saveSync">Lưu URL</button>
-  <button class="p" id="pullBtn">⬇ Pull</button>
-  <button id="pushBtn">⬆ Push</button>
+  <button class="p" id="pullBtn">Đồng bộ ngay</button>
 </div>
 <p><textarea id="io" rows="10" placeholder="Paste CSV or JSON here"></textarea></p><div class="row"><input type="file" id="file" accept=".csv,.json,.tsv,.txt"><button class="p" id="im">Import from above</button></div><p id="res" role="status"></p>`;
 const ts=(()=>{try{return localStorage.getItem(KEY+'-ts')}catch(_){return null}})();
 $('#bakinfo').textContent=`Auto-backup is active (localStorage + IndexedDB). Saved words: ${words.length}`+(ts?` • Last saved: ${new Date(ts).toLocaleString()}`:'');
 $('#syncUrl').value=getSyncUrl();
-$('#saveSync').onclick=()=>{setSyncUrl($('#syncUrl').value);$('#res').textContent='Đã lưu Sync URL cho thiết bị này.'};
-$('#pullBtn').onclick=async()=>{$('#res').textContent='Đang kéo dữ liệu từ Sheet…';try{await pullCloud()}catch(e){$('#res').textContent='Lỗi Pull. Kiểm tra lại URL & quyền Web App.'}};
-$('#pushBtn').onclick=async()=>{$('#res').textContent='Đang đẩy dữ liệu lên Sheet…';try{await pushCloud()}catch(e){$('#res').textContent='Lỗi Push. Kiểm tra lại URL & quyền Web App.'}};
+$('#saveSync').onclick=()=>{setSyncUrl($('#syncUrl').value);syncNow()};
+$('#pullBtn').onclick=()=>syncNow();
 $('#cp').onclick=async()=>{const t=$('#io');t.select();try{await navigator.clipboard.writeText(t.value);$('#res').textContent='Copied.'}catch(e){$('#res').textContent='Text selected—please copy manually.'}};
 $('#file').onchange=async e=>{if(e.target.files[0])$('#io').value=await e.target.files[0].text()};
 $('#im').onclick=()=>{try{const s=$('#io').value.trim().replace(/^\uFEFF/,'');const a=s[0]==='['?JSON.parse(s):parseCSV(s);let n=0;for(const o of a){if(!o.term||!o.meaning||words.some(w=>w.term.toLowerCase()===String(o.term).toLowerCase()&&w.pos===(o.pos||'')))continue;words.push(make(o));n++}save();$('#res').textContent=`Imported ${n} words, skipped ${a.length-n} rows (duplicate or missing word/meaning).`}catch(e){$('#res').textContent='Could not read data. Check your CSV or JSON format.'}}}
@@ -550,6 +564,9 @@ const root=document.documentElement;
 $('#themeBtn').onclick=openThemePicker;
 (function(){let saved=null;try{saved=localStorage.getItem('vocab-theme')}catch(e){}if(saved)applyTheme(saved)})();
 render();
+syncNow();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+addEventListener('online',()=>syncNow());
 </script>
 <script>
   if (navigator.storage && navigator.storage.persist) {
