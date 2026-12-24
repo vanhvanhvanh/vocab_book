@@ -47,7 +47,7 @@ const save=()=>{if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(w
 const alertMsg=m=>{$('#dlg').innerHTML=`<p>${esc(m)}</p><button onclick="dlg.close()">Đóng</button>`;$('#dlg').showModal()};
 const dlg=$('#dlg');
 function say(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')==='en-GB');if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)}
-const status=w=>!w.seen?'Mới':w.ivl>=21?'Đã thuộc':'Đang học';
+const status=w=>w.ivl>=21?'Đã thuộc':'Đang học';
 const tags=w=>w.tags.split(',').map(s=>s.trim()).filter(Boolean);
 const pct=()=>words.length?Math.round(words.filter(w=>status(w)==='Đã thuộc').length*100/words.length):0;
 const due=()=>words.filter(w=>w.due<=Date.now());
@@ -67,7 +67,7 @@ if(!canSave)$('#view').insertAdjacentHTML('afterbegin','<p><mark>Không đọc �
 function list(){const all=allTags();
 $('#view').innerHTML=`<div class="row"><input id="q" style="flex:1" placeholder="Tìm từ, nghĩa, tag" value="${esc(q)}">
 <select id="ft"><option value="">Mọi bộ</option>${all.map(t=>`<option ${t===ft?'selected':''}>${esc(t)}</option>`).join('')}</select>
-<select id="fs"><option value="">Mọi trạng thái</option>${['Mới','Đang học','Đã thuộc'].map(t=>`<option ${t===fs?'selected':''}>${t}</option>`).join('')}</select>
+<select id="fs"><option value="">Mọi trạng thái</option>${['Đang học','Đã thuộc'].map(t=>`<option ${t===fs?'selected':''}>${t}</option>`).join('')}</select>
 <button class="p" onclick="edit()">♡ Thêm từ</button><button onclick="manageTags()">Quản lý tag</button></div><div id="items"></div><div class="card"><b>♡ Tiến độ đã thuộc: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
 $('#q').oninput=e=>{q=e.target.value;items()};$('#ft').onchange=e=>{ft=e.target.value;items()};$('#fs').onchange=e=>{fs=e.target.value;items()};items()}
 function items(){const k=q.toLowerCase();const r=words.filter(w=>(w.term+' '+w.meaning+' '+w.tags).toLowerCase().includes(k)&&(!ft||tags(w).includes(ft))&&(!fs||status(w)===fs));
