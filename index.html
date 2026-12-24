@@ -12,8 +12,8 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#211a2e;--card:#2c2340;--ink:#eee6fa;--mute:#b9abd0;--line:#4a3b62;--grid:#c9a8ff14;--acc:#f0a6d2;--on:#2a1630;--pink:#44273b;--blue:#233a52;--lilac:#372c57;--green:#2a4030;--yellow:#4d431f;--peach:#4c3426;--tape:#8c6a9c90;--sh:#0005}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#211a2e;--card:#2c2340;--ink:#eee6fa;--mute:#b9abd0;--line:#4a3b62;--grid:#c9a8ff14;--acc:#f0a6d2;--on:#2a1630;--pink:#44273b;--blue:#233a52;--lilac:#372c57;--green:#2a4030;--yellow:#4d431f;--peach:#4c3426;--tape:#8c6a9c90;--sh:#0005}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,var(--bg);color:var(--ink);font:300 15px/1.6 Lexend,system-ui,sans-serif;min-height:100vh}
-main{max-width:720px;margin:auto;padding:20px 16px 40px}h1,h2,h3,.w{font-weight:600;margin:0;letter-spacing:.03em;overflow-wrap:anywhere}
-.title,.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px 20px;padding:28px 20px 22px;text-align:center;box-shadow:3px 5px 0 var(--sh);margin:16px 0}
+main{max-width:720px;margin:auto;padding:20px 16px 40px}h1,h2,h3,.w{font-weight:600;margin:0;letter-spacing:.03em;overflow-wrap:anywhere}header h1{font-size:clamp(1.25rem,5.2vw,1.9rem);white-space:nowrap}
+.title,.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px 20px;padding:26px 14px 20px;text-align:center;box-shadow:3px 5px 0 var(--sh);margin:16px 0}
 .title:before,.card:before{content:"";position:absolute;top:-10px;left:calc(50% - 40px);width:80px;height:22px;background:var(--tape);transform:rotate(-3deg)}
 .title:after,.card:after{content:"";position:absolute;inset:9px;pointer-events:none;--c:linear-gradient(var(--mute),var(--mute));background:var(--c) 0 0/14px 1px,var(--c) 0 0/1px 14px,var(--c) 100% 0/14px 1px,var(--c) 100% 0/1px 14px,var(--c) 0 100%/14px 1px,var(--c) 0 100%/1px 14px,var(--c) 100% 100%/14px 1px,var(--c) 100% 100%/1px 14px;background-repeat:no-repeat;opacity:.5}
 .card .w{font-size:2rem}
@@ -40,18 +40,17 @@ label{display:block;margin:8px 0;font-size:.9em}label>*{width:100%}label textare
 <header class="title"><h1>🦋🫧 Vocab book ⋆𐙚 ̊。</h1><div class="m">⋆˚꩜｡ Studying is tiring, but not studying is even more exhausting ✾⋆.˚</div>
 <div class="row" style="justify-content:center;position:relative;z-index:1;margin-top:10px">
 <button id="themeBtn">🎨 Theme</button>
-<button id="aiBtn">✨ AI Key</button>
 </div>
 </header><nav id="nav"></nav><section id="view"></section></main><dialog id="dlg"></dialog>
 <script>
 const $=s=>document.querySelector(s),KEY='vocab-v1',DAY=864e5;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const F=['term','ipa','pos','meaning','examples','tags','colloc','syn','ant','family','exvi'];
-const L=['Word / phrase','IPA','Part of speech','Meaning (Tiếng Việt)','Examples (one sentence per line)','Tags (comma-separated)','Collocations / nuance','Synonyms','Antonyms','Word family','Example translation (Tiếng Việt, one per line)'];
+const F=['term','ipa','pos','meaning','examples','tags','colloc','syn','ant','family','exvi','note'];
+const L=['Word / phrase','IPA','Part of speech','Meaning (Tiếng Việt)','Examples (one sentence per line)','Tags (comma-separated)','Collocations / nuance','Synonyms','Antonyms','Word family','Example translation (Tiếng Việt, one per line)','Note'];
 const make=o=>{const w={id:Math.random().toString(36).slice(2),reps:0,ivl:0,ease:2.5,due:0,seen:0};F.forEach(f=>w[f]=String(o[f]??''));for(const k of['reps','ivl','ease','due','seen'])if(o[k]!==undefined&&o[k]!==''&&isFinite(o[k]))w[k]=+o[k];return w};
 let words,canSave=true;
 try{const r=localStorage.getItem(KEY);if(r)words=JSON.parse(r).map(w=>({...make(w),id:w.id}))}catch(e){canSave=false}
-if(!words)words=[['resilient','/rɪˈzɪliənt/','adj','kiên cường, mau phục hồi','Children are often remarkably resilient.','IELTS','resilient economy','tough','fragile','resilience (n)','Trẻ em thường có khả năng phục hồi đáng kinh ngạc.'],['commute','/kəˈmjuːt/','v','đi lại giữa nhà và chỗ làm','I commute to work by bus.','Thường ngày','daily commute','travel','','commuter (n)','Tôi đi làm bằng xe buýt.'],['reluctant','/rɪˈlʌktənt/','adj','miễn cưỡng','She was reluctant to leave.','IELTS','reluctant to do sth','unwilling','eager','reluctance (n)','Cô ấy miễn cưỡng rời đi.'],['catch up','/ˌkætʃ ˈʌp/','phr v','hàn huyên; bắt kịp','Let’s catch up over coffee.','Giao tiếp','catch up with sb','','','','Mình đi uống cà phê hàn huyên nhé.']].map(a=>make(Object.fromEntries(F.map((f,i)=>[f,a[i]]))));
+if(!words)words=[['resilient','/rɪˈzɪliənt/','adj','kiên cường, mau phục hồi','Children are often remarkably resilient.','IELTS','resilient economy','tough','fragile','resilience (n)','Trẻ em thường có khả năng phục hồi đáng kinh ngạc.',''],['commute','/kəˈmjuːt/','v','đi lại giữa nhà và chỗ làm','I commute to work by bus.','Thường ngày','daily commute','travel','','commuter (n)','Tôi đi làm bằng xe buýt.',''],['reluctant','/rɪˈlʌktənt/','adj','miễn cưỡng','She was reluctant to leave.','IELTS','reluctant to do sth','unwilling','eager','reluctance (n)','Cô ấy miễn cưỡng rời đi.',''],['catch up','/ˌkætʃ ˈʌp/','phr v','hàn huyên; bắt kịp','Let’s catch up over coffee.','Giao tiếp','catch up with sb','','','','Mình đi uống cà phê hàn huyên nhé.','']].map(a=>make(Object.fromEntries(F.map((f,i)=>[f,a[i]]))));
 const save=()=>{if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(words))}catch(e){alertMsg('Could not save. Please export your data to back up.')}};
 const alertMsg=m=>{$('#dlg').innerHTML=`<p>${esc(m)}</p><button onclick="dlg.close()">Close</button>`;$('#dlg').showModal()};
 const dlg=$('#dlg');
@@ -153,23 +152,6 @@ function applyTheme(id){
   Object.entries(vars).forEach(([k,v])=>root.style.setProperty(k,v));
   const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.setAttribute('content',acc);
 }
-const getGeminiKey=()=>{try{return (localStorage.getItem('vocab-gemini-key')||'').trim()}catch(e){return ''}};
-const setGeminiKey=k=>{try{k?localStorage.setItem('vocab-gemini-key',k.trim()):localStorage.removeItem('vocab-gemini-key')}catch(e){}};
-function openGeminiKeyModal(){
-  const curKey=getGeminiKey();
-  dlg.innerHTML=`<h2>✨ Gemini API Key</h2>
-  <p class="m">Enter your Gemini API Key (optional) for the highest accuracy when auto-filling IPA, part of speech, Vietnamese meaning, examples, collocations, synonyms, antonyms, and word family.</p>
-  <div class="row" style="margin:12px 0">
-    <input id="gkey" type="password" style="flex:1" placeholder="Paste Gemini API Key (AIza...)" value="${esc(curKey)}" autocomplete="off">
-    <button type="button" class="p" id="saveKey">Save</button>
-    ${curKey?'<button type="button" id="clrKey">Clear</button>':''}
-  </div>
-  <p id="kmsg" class="m" role="status">${curKey?'✅ Key saved in this browser. Auto-fill will use Gemini AI.':'Leave blank to use free dictionary fallback.'}</p>
-  <div class="row" style="margin-top:8px"><button onclick="dlg.close()">Close</button></div>`;
-  $('#saveKey').onclick=()=>{setGeminiKey($('#gkey').value);openGeminiKeyModal()};
-  const ck=$('#clrKey');if(ck)ck.onclick=()=>{setGeminiKey('');openGeminiKeyModal()};
-  if(!dlg.open)dlg.showModal();
-}
 let thCat='All';
 function openThemePicker(){
   const curId=(()=>{try{return localStorage.getItem('vocab-theme')}catch(e){return null}})()||'light';
@@ -205,7 +187,7 @@ $('#items').innerHTML=r.map(w=>`<div class="note"><div class="open" tabindex="0"
 const examples=w=>w.examples.split('\n').filter(s=>s.trim());
 const vi=(w,i)=>{const t=w.exvi.split('\n').filter(s=>s.trim())[i];return t?`<br><span class="m">${esc(t)}</span>`:''};
 function detail(id){const w=words.find(x=>x.id===id);
-dlg.innerHTML=`<div class="title"><h2>${esc(w.term)}</h2><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><p>${esc(w.meaning)}</p>${spk(w.term)}</div>${examples(w).length?`<div class="info"><div class="m">Examples</div><ul>${examples(w).map((x,i)=>`<li>${esc(x)} ${spk(x)}${vi(w,i)}</li>`).join('')}</ul></div>`:''}${[6,7,8,9,5].map(i=>w[F[i]]?`<div class="info"><div class="m">${L[i].split(' (')[0]}</div>${i===5?esc(w[F[i]]):`<ul>${w[F[i]].split(/[,;\n](?![^()]*\))/).filter(s=>s.trim()).map(s=>`<li>${esc(s.trim())}</li>`).join('')}</ul>`}</div>`:'').join('')}
+dlg.innerHTML=`<div class="title"><h2>${esc(w.term)}</h2><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><p>${esc(w.meaning)}</p>${spk(w.term)}</div>${examples(w).length?`<div class="info"><div class="m">Examples</div><ul>${examples(w).map((x,i)=>`<li>${esc(x)} ${spk(x)}${vi(w,i)}</li>`).join('')}</ul></div>`:''}${[6,7,8,9,11,5].map(i=>w[F[i]]?`<div class="info"><div class="m">${L[i].split(' (')[0]}</div>${i===5||i===11?`<div style="white-space:pre-wrap">${esc(w[F[i]])}</div>`:`<ul>${w[F[i]].split(/[,;\n](?![^()]*\))/).filter(s=>s.trim()).map(s=>`<li>${esc(s.trim())}</li>`).join('')}</ul>`}</div>`:'').join('')}
 <div class="row"><button class="p" id="e">Edit</button><button id="d">Delete</button><button onclick="dlg.close()">Close</button></div>`;
 $('#e').onclick=()=>edit(w);$('#d').onclick=e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent='Tap again to delete';return}words=words.filter(x=>x!==w);save();dlg.close();render()};
 if(!dlg.open)dlg.showModal()}
@@ -213,8 +195,8 @@ const LIST=['examples','exvi','colloc','syn','ant','family'];
 const parts=(f,s)=>String(s||'').split(f.startsWith('ex')?/\n/:/[,;\n](?![^()]*\))/).map(x=>x.replace(/^\s*[•\-]\s*/,'').trim()).filter(Boolean);
 const bul=(f,s)=>parts(f,s).map(x=>'• '+x).join('\n');
 function edit(w,preset=''){const v=w||{term:preset};
-dlg.innerHTML=`<h2>${w?'Edit word':'Add word'}</h2>${[0,1,2,3,4,10,5,6,7,8,9].map(i=>[F[i],i]).map(([f,i])=>`<label>${L[i]}${LIST.includes(f)?`<textarea id="f_${f}" rows="4">${esc(bul(f,v[f]))}</textarea>`:`<input id="f_${f}" value="${esc(v[f])}">`}</label>`).join('')}<p id="err" role="alert"></p><p id="ai" class="m" role="status"></p><div class="row"><button class="p" id="ok">Save word</button><button id="fill" hidden>✨ Auto-fill</button><button onclick="dlg.close()">Cancel</button></div>`;
-dlg.querySelectorAll('textarea').forEach(t=>t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();t.setRangeText('\n• ',t.selectionStart,t.selectionEnd,'end')}});
+dlg.innerHTML=`<h2>${w?'Edit word':'Add word'}</h2>${[0,1,2,3,4,10,5,6,7,8,9,11].map(i=>[F[i],i]).map(([f,i])=>`<label>${L[i]}${LIST.includes(f)||f==='note'?`<textarea id="f_${f}" rows="${f==='note'?3:4}">${esc(LIST.includes(f)?bul(f,v[f]):v[f])}</textarea>`:`<input id="f_${f}" value="${esc(v[f])}">`}</label>`).join('')}<p id="err" role="alert"></p><p id="ai" class="m" role="status"></p><div class="row"><button class="p" id="ok">Save word</button><button id="fill" hidden>✨ Auto-fill</button><button onclick="dlg.close()">Cancel</button></div>`;
+dlg.querySelectorAll('textarea').forEach(t=>{if(t.id==='f_note')return;t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();t.setRangeText('\n• ',t.selectionStart,t.selectionEnd,'end')}}});
 tagPicker();
 setupFill(!w);
 $('#ok').onclick=()=>{const o={};F.forEach(f=>{const x=$('#f_'+f).value;o[f]=LIST.includes(f)?parts(f,x).join('\n'):x.trim()});if(!o.term||!o.meaning)return $('#err').textContent='Word and meaning are required.';
@@ -224,17 +206,6 @@ if(!dlg.open)dlg.showModal()}
 
 let samplerP;
 const sampler=()=>samplerP||=(window.claude&&claude.use?claude.use('sample'):Promise.resolve(null)).catch(()=>null);
-async function geminiLookup(t,key,existingEx){
-  const prompt=`Bạn là từ điển Anh - Việt. Từ hoặc cụm từ: ${JSON.stringify(t)}. Chọn nghĩa thông dụng nhất. Chỉ trả về JSON thuần với các khóa chuỗi: valid ("yes" hoặc "no" nếu không phải tiếng Anh đúng chính tả), suggestion (cách viết đúng nếu sai), ipa (Anh-Anh, có dấu /), pos (n, v, adj, adv, phr v, idiom...), meaning (tiếng Việt, ngắn gọn), examples (2 câu tiếng Anh tự nhiên, cách nhau bằng ký tự xuống dòng), colloc (3-5 collocation hoặc lưu ý sắc thái), syn (3-5 từ đồng nghĩa), ant (2-4 từ trái nghĩa nếu có), family (các từ trong word family kèm loại từ, vd: resilience (n), resiliently (adv)), exvi (bản dịch tiếng Việt của từng câu ví dụ, đúng thứ tự, mỗi câu một dòng).${existingEx?' Không viết ví dụ mới; exvi phải dịch đúng các câu sau: '+JSON.stringify(existingEx):''}`;
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})
-  });
-  if(!r.ok)throw new Error('Gemini API error '+r.status);
-  const j=await r.json();
-  const txt=j?.candidates?.[0]?.content?.parts?.[0]?.text||'';
-  return JSON.parse(txt);
-}
 async function freeDictLookup(t){
   const res={ipa:'',pos:'',meaning:'',examples:'',exvi:'',syn:'',ant:'',colloc:'',family:''};
   const posMap={noun:'n',verb:'v',adjective:'adj',adverb:'adv',pronoun:'pron',preposition:'prep',conjunction:'conj',interjection:'interj'};
@@ -351,20 +322,14 @@ const applyData=d=>{
   F.forEach(f=>{
     const el=$('#f_'+f);if(!el)return;
     const x=Array.isArray(d[f])?d[f].join('\n'):d[f];
-    if(f!=='term'&&f!=='tags'&&!el.value.trim()&&typeof x==='string'&&x.trim())el.value=LIST.includes(f)?bul(f,x):x;
+    if(f!=='term'&&f!=='tags'&&f!=='note'&&!el.value.trim()&&typeof x==='string'&&x.trim())el.value=LIST.includes(f)?bul(f,x):x;
   });
 };
 const run=async force=>{const t=term.value.trim();if(!t||busy||(!force&&(t===last||$('#f_meaning').value.trim())))return;
 busy=true;btn.disabled=true;last=t;note.textContent='Looking up word…';
 try{
-  const gkey=getGeminiKey();
-  const sample=!gkey?await sampler():null;
-  if(gkey){
-    const d=await geminiLookup(t,gkey,$('#f_examples').value.trim());
-    if(!term.isConnected||term.value.trim()!==t)note.textContent='Word changed, please tap Auto-fill again.';
-    else if(d.valid==='no')note.textContent='Word not recognized.'+(d.suggestion?' Did you mean: '+d.suggestion+'?':'');
-    else{applyData(d);note.textContent='Auto-filled by Gemini AI ✨. Please double-check.'}
-  }else if(sample){
+  const sample=await sampler();
+  if(sample){
     const d=await sample.json(`Bạn là từ điển Anh - Việt. Từ hoặc cụm từ: ${JSON.stringify(t)}. Chọn nghĩa thông dụng nhất. Chỉ trả về JSON với các khóa chuỗi: valid ("yes" hoặc "no" nếu không phải tiếng Anh đúng chính tả), suggestion (cách viết đúng nếu sai), ipa (Anh-Anh, có dấu /), pos (n, v, adj, adv, phr v, idiom...), meaning (tiếng Việt, ngắn gọn), examples (2 câu tiếng Anh tự nhiên, cách nhau bằng ký tự xuống dòng), colloc, syn, ant, family, exvi (bản dịch tiếng Việt của từng câu ví dụ, đúng thứ tự, mỗi câu một dòng).${$('#f_examples').value.trim()?' Không viết ví dụ mới; exvi phải dịch đúng các câu sau: '+JSON.stringify($('#f_examples').value.trim()):''}`);
     if(!term.isConnected||term.value.trim()!==t)note.textContent='Word changed, please tap Auto-fill again.';
     else if(d.valid==='no')note.textContent='Word not recognized.'+(d.suggestion?' Did you mean: '+d.suggestion+'?':'');
@@ -372,10 +337,10 @@ try{
   }else{
     const d=await freeDictLookup(t);
     if(!term.isConnected||term.value.trim()!==t)note.textContent='Word changed, please tap Auto-fill again.';
-    else{applyData(d);note.textContent='Auto-filled from dictionary. Add Gemini API Key in ✨ AI Key for max accuracy.'}
+    else{applyData(d);note.textContent='Auto-filled from dictionary. Please double-check.'}
   }
 }catch(e){
-  note.textContent=e&&e.code==='rate_limited'?'Rate limited, please try again shortly.':'Could not look up. Check your API key or try again.';
+  note.textContent=e&&e.code==='rate_limited'?'Rate limited, please try again shortly.':'Could not look up. Please try again.';
 }
 busy=false;btn.disabled=false};
 btn.onclick=()=>run(true);
@@ -445,7 +410,6 @@ $('#im').onclick=()=>{try{const s=$('#io').value.trim().replace(/^\uFEFF/,'');co
 function out(s){$('#io').value=s}
 const root=document.documentElement;
 $('#themeBtn').onclick=openThemePicker;
-$('#aiBtn').onclick=openGeminiKeyModal;
 (function(){let saved=null;try{saved=localStorage.getItem('vocab-theme')}catch(e){}if(saved)applyTheme(saved)})();
 render();
 </script>
