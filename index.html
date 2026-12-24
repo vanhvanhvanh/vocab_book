@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a8558a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Sổ từ vựng</title>
+<meta name="claude:search" content="Sổ từ vựng tiếng Anh bằng giao diện tiếng Việt: lưu từ kèm IPA và ví dụ, ôn flashcard lặp lại ngắt quãng, làm bài kiểm tra, tô màu từ đã lưu trong đoạn văn. Giao diện sổ tay màu pastel, giấy kẻ ô, băng dính và trái tim, có chế độ tối.">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5eefa;--card:#fffafd;--ink:#5b4b73;--mute:#75678c;--line:#e3d3ea;--grid:#8a6bb01a;--acc:#a8558a;--on:#fff;--pink:#fbeaf2;--blue:#e6f2fb;--lilac:#efe7fa;--green:#eaf5e4;--yellow:#fbefbd;--peach:#fbe8d8;--tape:#dcbfe3b0;--sh:#b79acb40;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#211a2e;--card:#2c2340;--ink:#eee6fa;--mute:#b9abd0;--line:#4a3b62;--grid:#c9a8ff14;--acc:#f0a6d2;--on:#2a1630;--pink:#44273b;--blue:#233a52;--lilac:#372c57;--green:#2a4030;--yellow:#4d431f;--peach:#4c3426;--tape:#8c6a9c90;--sh:#0005}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#211a2e;--card:#2c2340;--ink:#eee6fa;--mute:#b9abd0;--line:#4a3b62;--grid:#c9a8ff14;--acc:#f0a6d2;--on:#2a1630;--pink:#44273b;--blue:#233a52;--lilac:#372c57;--green:#2a4030;--yellow:#4d431f;--peach:#4c3426;--tape:#8c6a9c90;--sh:#0005}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,var(--bg);color:var(--ink);font:300 15px/1.6 Lexend,system-ui,sans-serif;min-height:100vh}
+main{max-width:720px;margin:auto;padding:20px 16px 40px}h1,h2,h3,.w{font-weight:600;margin:0;letter-spacing:.03em;overflow-wrap:anywhere}
+.title,.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px 20px;padding:28px 20px 22px;text-align:center;box-shadow:3px 5px 0 var(--sh);margin:16px 0}
+.title:before,.card:before{content:"";position:absolute;top:-10px;left:calc(50% - 40px);width:80px;height:22px;background:var(--tape);transform:rotate(-3deg)}
+.title:after,.card:after{content:"";position:absolute;inset:9px;pointer-events:none;--c:linear-gradient(var(--mute),var(--mute));background:var(--c) 0 0/14px 1px,var(--c) 0 0/1px 14px,var(--c) 100% 0/14px 1px,var(--c) 100% 0/1px 14px,var(--c) 0 100%/14px 1px,var(--c) 0 100%/1px 14px,var(--c) 100% 100%/14px 1px,var(--c) 100% 100%/1px 14px;background-repeat:no-repeat;opacity:.5}
+.card .w{font-size:2rem}
+.head{display:flex;gap:10px;align-items:center;margin:18px 0 10px}.head:before{content:"♡";background:var(--lilac);border:1px solid var(--line);border-radius:10px 10px 10px 3px;width:32px;height:32px;display:grid;place-items:center}.head:after{content:"✦";flex:1;border-top:1px solid var(--line);height:0;line-height:0;text-align:right}
+.bar{height:12px;border-radius:9px;background:var(--pink);border:1px solid var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--acc) 0 6px,#e3a5cb 6px 12px)}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav{justify-content:center;margin:14px 0}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 13px;min-width:0}
+button{cursor:pointer;box-shadow:2px 3px 0 var(--sh)}.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:500}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}textarea,.full{width:100%}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}
+.note{position:relative;border:1px solid var(--line);border-radius:6px 18px;padding:14px 16px;box-shadow:3px 4px 0 var(--sh);background:var(--pink)}.note:nth-child(4n+2){background:var(--blue)}.note:nth-child(4n+3){background:var(--lilac)}.note:nth-child(4n){background:var(--green)}
+.note:after,.info:after{content:"";position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--acc);opacity:.4}
+.open{cursor:pointer}.w{font-size:1.15rem}.m{color:var(--mute);font-size:.88em}
+.chip{display:inline-block;margin:5px 6px 0 0;padding:2px 11px;border-radius:9px;background:var(--yellow);box-shadow:1px 3px 0 var(--sh);transform:rotate(-1.5deg);font-size:.85em}.chip:nth-of-type(even){background:var(--peach);transform:rotate(1.5deg)}
+.info{position:relative;border:1px solid var(--line);border-radius:6px 16px;padding:8px 14px;margin:10px 0;background:var(--blue);box-shadow:2px 3px 0 var(--sh)}.info:nth-of-type(odd){background:var(--lilac)}
+.info ul{margin:4px 0;padding-left:20px}.info li{margin:4px 0}.info li::marker{color:var(--acc)}
+mark{background:var(--yellow);color:inherit;padding:0 4px;border-radius:4px}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px 24px;width:min(560px,94vw)}dialog::backdrop{background:#3b2a5066}
+label{display:block;margin:8px 0;font-size:.9em}label>*{width:100%}label textarea{field-sizing:content;min-height:5em}.txt{white-space:pre-wrap;line-height:2}.txt span{cursor:pointer}
+</style></head><body><main>
+<header class="title"><h1>SỔ TỪ VỰNG</h1><div class="m">♡ mỗi ngày thêm một chút ♡</div><button id="theme" style="position:relative;z-index:1;margin-top:10px"></button></header><nav id="nav"></nav><section id="view"></section></main><dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s),KEY='vocab-v1',DAY=864e5;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=['term','ipa','pos','meaning','examples','tags','colloc','syn','ant','family','exvi'];
+const L=['Từ / cụm từ','Phiên âm IPA','Loại từ','Nghĩa','Ví dụ (mỗi dòng một câu)','Tag (cách nhau bằng dấu phẩy)','Collocation / sắc thái','Từ đồng nghĩa','Từ trái nghĩa','Họ từ','Dịch ví dụ (mỗi dòng ứng với một câu)'];
+const make=o=>{const w={id:Math.random().toString(36).slice(2),reps:0,ivl:0,ease:2.5,due:0,seen:0};F.forEach(f=>w[f]=String(o[f]??''));for(const k of['reps','ivl','ease','due','seen'])if(o[k]!==undefined&&o[k]!==''&&isFinite(o[k]))w[k]=+o[k];return w};
+let words,canSave=true;
+try{const r=localStorage.getItem(KEY);if(r)words=JSON.parse(r).map(w=>({...make(w),id:w.id}))}catch(e){canSave=false}
+if(!words)words=[['resilient','/rɪˈzɪliənt/','adj','kiên cường, mau phục hồi','Children are often remarkably resilient.','IELTS','resilient economy','tough','fragile','resilience (n)','Trẻ em thường có khả năng phục hồi đáng kinh ngạc.'],['commute','/kəˈmjuːt/','v','đi lại giữa nhà và chỗ làm','I commute to work by bus.','Thường ngày','daily commute','travel','','commuter (n)','Tôi đi làm bằng xe buýt.'],['reluctant','/rɪˈlʌktənt/','adj','miễn cưỡng','She was reluctant to leave.','IELTS','reluctant to do sth','unwilling','eager','reluctance (n)','Cô ấy miễn cưỡng rời đi.'],['catch up','/ˌkætʃ ˈʌp/','phr v','hàn huyên; bắt kịp','Let’s catch up over coffee.','Giao tiếp','catch up with sb','','','','Mình đi uống cà phê hàn huyên nhé.']].map(a=>make(Object.fromEntries(F.map((f,i)=>[f,a[i]]))));
+const save=()=>{if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(words))}catch(e){alertMsg('Không lưu được. Hãy xuất dữ liệu để sao lưu.')}};
+const alertMsg=m=>{$('#dlg').innerHTML=`<p>${esc(m)}</p><button onclick="dlg.close()">Đóng</button>`;$('#dlg').showModal()};
+const dlg=$('#dlg');
+function say(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')==='en-GB');if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)}
+const status=w=>!w.seen?'Mới':w.ivl>=21?'Đã thuộc':'Đang học';
+const tags=w=>w.tags.split(',').map(s=>s.trim()).filter(Boolean);
+const pct=()=>words.length?Math.round(words.filter(w=>status(w)==='Đã thuộc').length*100/words.length):0;
+const due=()=>words.filter(w=>w.due<=Date.now());
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const spk=t=>`<button aria-label="Nghe" data-say="${esc(t)}">🔊</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
+
+let tab='list',q='',ft='',fs='',cur=null,flipped=false,quiz=null,mode='mc',passage='';
+const tabs={list:'Kho từ',review:'Ôn tập',quiz:'Kiểm tra',read:'Đọc văn bản',data:'Nhập / xuất'};
+function go(t){tab=t;cur=null;quiz=null;render()}
+function render(){
+$('#nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button class="${k===tab?'p':''}" onclick="go('${k}')">${v}${k==='review'?` (${due().length})`:''}</button>`).join('');
+({list,review,quiz:quizView,read,data})[tab]();
+$('#view').insertAdjacentHTML('afterbegin',`<h2 class="head">${tabs[tab]}</h2>`);
+if(!canSave)$('#view').insertAdjacentHTML('afterbegin','<p><mark>Không đọc được dữ liệu đã lưu, thay đổi lúc này sẽ không được ghi.</mark></p>')}
+
+function list(){const all=[...new Set(words.flatMap(tags))];
+$('#view').innerHTML=`<div class="row"><input id="q" style="flex:1" placeholder="Tìm từ, nghĩa, tag" value="${esc(q)}">
+<select id="ft"><option value="">Mọi bộ</option>${all.map(t=>`<option ${t===ft?'selected':''}>${esc(t)}</option>`).join('')}</select>
+<select id="fs"><option value="">Mọi trạng thái</option>${['Mới','Đang học','Đã thuộc'].map(t=>`<option ${t===fs?'selected':''}>${t}</option>`).join('')}</select>
+<button class="p" onclick="edit()">♡ Thêm từ</button></div><div id="items"></div><div class="card"><b>♡ Tiến độ đã thuộc: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
+$('#q').oninput=e=>{q=e.target.value;items()};$('#ft').onchange=e=>{ft=e.target.value;items()};$('#fs').onchange=e=>{fs=e.target.value;items()};items()}
+function items(){const k=q.toLowerCase();const r=words.filter(w=>(w.term+' '+w.meaning+' '+w.tags).toLowerCase().includes(k)&&(!ft||tags(w).includes(ft))&&(!fs||status(w)===fs));
+$('#items').innerHTML=r.map(w=>`<div class="note"><div class="open" tabindex="0" role="button" onclick="detail('${esc(w.id)}')" onkeydown="if(event.key==='Enter')this.click()"><div class="w">${esc(w.term)}</div><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><div>${esc(w.meaning)}</div>${[status(w),...tags(w)].map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><p style="margin:10px 0 0">${spk(w.term)}</p></div>`).join('')||'<p>Chưa có từ nào khớp. Hãy đổi bộ lọc hoặc thêm từ mới.</p>'}
+const examples=w=>w.examples.split('\n').filter(s=>s.trim());
+const vi=(w,i)=>{const t=w.exvi.split('\n').filter(s=>s.trim())[i];return t?`<br><span class="m">${esc(t)}</span>`:''};
+function detail(id){const w=words.find(x=>x.id===id);
+dlg.innerHTML=`<div class="title"><h2>${esc(w.term)}</h2><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><p>${esc(w.meaning)}</p>${spk(w.term)}</div>${examples(w).length?`<div class="info"><div class="m">Ví dụ</div><ul>${examples(w).map((x,i)=>`<li>${esc(x)} ${spk(x)}${vi(w,i)}</li>`).join('')}</ul></div>`:''}${[6,7,8,9,5].map(i=>w[F[i]]?`<div class="info"><div class="m">${L[i].split(' (')[0]}</div>${i===5?esc(w[F[i]]):`<ul>${w[F[i]].split(/[,;\n](?![^()]*\))/).filter(s=>s.trim()).map(s=>`<li>${esc(s.trim())}</li>`).join('')}</ul>`}</div>`:'').join('')}
+<div class="row"><button class="p" id="e">Sửa</button><button id="d">Xóa</button><button onclick="dlg.close()">Đóng</button></div>`;
+$('#e').onclick=()=>edit(w);$('#d').onclick=e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent='Bấm lần nữa để xóa';return}words=words.filter(x=>x!==w);save();dlg.close();render()};
+if(!dlg.open)dlg.showModal()}
+const LIST=['examples','exvi','colloc','syn','ant','family'];
+const parts=(f,s)=>String(s||'').split(f.startsWith('ex')?/\n/:/[,;\n](?![^()]*\))/).map(x=>x.replace(/^\s*[•\-]\s*/,'').trim()).filter(Boolean);
+const bul=(f,s)=>parts(f,s).map(x=>'• '+x).join('\n');
+function edit(w,preset=''){const v=w||{term:preset};
+dlg.innerHTML=`<h2>${w?'Sửa từ':'Thêm từ'}</h2>${[0,1,2,3,4,10,5,6,7,8,9].map(i=>[F[i],i]).map(([f,i])=>`<label>${L[i]}${LIST.includes(f)?`<textarea id="f_${f}" rows="4">${esc(bul(f,v[f]))}</textarea>`:`<input id="f_${f}" value="${esc(v[f])}">`}</label>`).join('')}<p id="err" role="alert"></p><p id="ai" class="m" role="status"></p><div class="row"><button class="p" id="ok">Lưu từ</button><button id="fill" hidden>✨ Tự điền</button><button onclick="dlg.close()">Hủy</button></div>`;
+dlg.querySelectorAll('textarea').forEach(t=>t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();t.setRangeText('\n• ',t.selectionStart,t.selectionEnd,'end')}});
+setupFill(!w);
+$('#ok').onclick=()=>{const o={};F.forEach(f=>{const x=$('#f_'+f).value;o[f]=LIST.includes(f)?parts(f,x).join('\n'):x.trim()});if(!o.term||!o.meaning)return $('#err').textContent='Cần nhập từ và nghĩa.';
+if(words.some(x=>x!==w&&x.term.toLowerCase()===o.term.toLowerCase()&&x.pos===o.pos))return $('#err').textContent='Từ này (cùng loại từ) đã có trong kho.';
+w?Object.assign(w,o):words.unshift(make(o));save();dlg.close();render()};
+if(!dlg.open)dlg.showModal()}
+
+let samplerP;
+const sampler=()=>samplerP||=(window.claude&&claude.use?claude.use('sample'):Promise.resolve(null)).catch(()=>null);
+async function setupFill(auto){
+const term=$('#f_term'),btn=$('#fill'),note=$('#ai');let last='',busy=false;
+const run=async force=>{const t=term.value.trim();if(!t||busy||(!force&&(t===last||$('#f_meaning').value.trim())))return;
+const sample=await sampler();if(!sample||!term.isConnected)return;
+busy=true;btn.disabled=true;last=t;note.textContent='Đang tra từ…';
+try{const d=await sample.json(`Bạn là từ điển Anh - Việt. Từ hoặc cụm từ: ${JSON.stringify(t)}. Chọn nghĩa thông dụng nhất. Chỉ trả về JSON với các khóa chuỗi: valid ("yes" hoặc "no" nếu không phải tiếng Anh đúng chính tả), suggestion (cách viết đúng nếu sai), ipa (Anh-Anh, có dấu /), pos (n, v, adj, adv, phr v, idiom...), meaning (tiếng Việt, ngắn gọn), examples (2 câu tiếng Anh tự nhiên, cách nhau bằng ký tự xuống dòng), colloc, syn, ant, family, exvi (bản dịch tiếng Việt của từng câu ví dụ, đúng thứ tự, mỗi câu một dòng).${$('#f_examples').value.trim()?' Không viết ví dụ mới; exvi phải dịch đúng các câu sau: '+JSON.stringify($('#f_examples').value.trim()):''}`);
+if(!term.isConnected||term.value.trim()!==t)note.textContent='Từ đã đổi, hãy bấm Tự điền lại.';
+else if(d.valid==='no')note.textContent='Không nhận ra từ này.'+(d.suggestion?' Có phải bạn muốn gõ: '+d.suggestion+'?':'');
+else{F.forEach(f=>{const el=$('#f_'+f);const x=Array.isArray(d[f])?d[f].join('\n'):d[f];if(f!=='term'&&f!=='tags'&&!el.value.trim()&&typeof x==='string')el.value=LIST.includes(f)?bul(f,x):x});note.textContent='Đã điền các ô trống. Nội dung do AI tạo, bạn nên kiểm tra lại.'}
+}catch(e){note.textContent=e.code==='rate_limited'?'Đang quá tải, thử lại sau ít phút.':'Chưa tra được. Bạn có thể bấm Tự điền lại hoặc nhập tay.'}
+busy=false;btn.disabled=false};
+const sample=await sampler();if(!term.isConnected)return;
+if(!sample){note.textContent='Tự điền chưa dùng được ở chế độ xem này, hãy nhập tay.';return}
+btn.hidden=false;btn.onclick=()=>run(true);
+if(auto){term.onchange=()=>run(false);if(term.value)run(false)}}
+function nextIvl(w,g){if(g===1)return 0;if(!w.reps)return g===4?4:1;if(w.reps===1)return{2:3,3:6,4:8}[g];return Math.max(w.ivl+1,Math.round(w.ivl*(g===2?1.2:g===3?w.ease:w.ease*1.3)))}
+function review(){if(!cur){cur=shuffle(due())[0];flipped=false}
+if(!cur){$('#view').innerHTML='<div class="card"><p class="w">Xong rồi!</p><p>Không còn từ đến hạn. Bạn có thể làm bài kiểm tra hoặc thêm từ mới.</p></div>';return}
+const w=cur;$('#view').innerHTML=`<div class="card"><div class="w">${esc(w.term)}</div>${spk(w.term)}${flipped?`<p class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></p><p><mark>${esc(w.meaning)}</mark></p><p>${esc(examples(w)[0])}${vi(w,0)}</p>`:''}</div>
+<div class="row" style="justify-content:center">${flipped?['Quên','Khó','Nhớ','Dễ'].map((n,i)=>`<button onclick="grade(${i+1})">${i+1}. ${n}<br><span class="m">${i?nextIvl(w,i+1)+' ngày':'ôn lại ngay'}</span></button>`).join(''):'<button class="p" onclick="flip()">Lật thẻ (Space)</button>'}</div>`}
+function flip(){flipped=true;review()}
+function grade(g){const w=cur;w.ivl=nextIvl(w,g);w.reps=g===1?0:w.reps+1;w.ease=Math.max(1.3,w.ease+{1:-.2,2:-.15,3:0,4:.15}[g]);w.seen=1;
+w.due=g===1?Date.now():new Date(Date.now()+w.ivl*DAY).setHours(0,0,0,0);save();cur=null;render()}
+document.addEventListener('keydown',e=>{if(tab!=='review'||dlg.open||!cur||e.repeat)return;if(e.code==='Space'){e.preventDefault();if(!flipped)flip()}else if(flipped&&'1234'.includes(e.key))grade(+e.key)});
+
+const re=s=>new RegExp('(?<![A-Za-z])'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z])','i');
+function newQ(){let pool=mode==='cloze'?words.filter(w=>examples(w).some(x=>re(w.term).test(x))):words;
+if(!pool.length||(mode==='mc'&&new Set(words.map(w=>w.meaning)).size<2))return quiz=null;
+const w=shuffle(pool)[0];quiz={w,msg:''};
+if(mode==='mc')quiz.opts=shuffle([w.meaning,...shuffle([...new Set(words.map(x=>x.meaning))].filter(m=>m!==w.meaning)).slice(0,3)]);
+if(mode==='cloze')quiz.text=examples(w).find(x=>re(w.term).test(x)).replace(re(w.term),'_____')}
+function quizView(){if(!quiz)newQ();
+const head=`<div class="row">${[['mc','Trắc nghiệm'],['cloze','Điền từ'],['dict','Nghe chép']].map(([k,n])=>`<button class="${k===mode?'p':''}" onclick="mode='${k}';quiz=null;render()">${n}</button>`).join('')}</div>`;
+if(!quiz){$('#view').innerHTML=head+'<p>Chưa đủ dữ liệu. Trắc nghiệm cần 2 nghĩa khác nhau; điền từ cần ví dụ có chứa đúng từ đó.</p>';return}
+const{w,msg}=quiz;
+$('#view').innerHTML=head+`<div class="card">${mode==='mc'?`<div class="w">${esc(w.term)}</div>${spk(w.term)}`:mode==='cloze'?`<p>${esc(quiz.text)}</p><p class="m">Gợi ý: ${esc(w.meaning)}</p>`:`<p>Nghe rồi gõ lại từ</p>${spk(w.term)}`}</div>
+${mode==='mc'?quiz.opts.map((o,i)=>`<p><button class="full" onclick="answer(quiz.opts[${i}]===quiz.w.meaning)">${esc(o)}</button></p>`).join(''):'<div class="row"><input id="a" style="flex:1" autocomplete="off" autocapitalize="off" aria-label="Câu trả lời"><button class="p" id="chk">Kiểm tra</button></div>'}
+<p role="status">${msg}</p><button onclick="quiz=null;render()">Câu tiếp</button>`;
+if(mode!=='mc'){const c=()=>{const v=$('#a').value;answer(v.trim().toLowerCase()===w.term.toLowerCase());$('#a').value=v};$('#chk').onclick=c;$('#a').onkeydown=e=>{if(e.key==='Enter')c()}}}
+function answer(ok){quiz.msg=ok?'✅ Chính xác!':`❌ Chưa đúng. ${esc(quiz.w.term)}: ${esc(quiz.w.meaning)}`;quizView()}
+
+function read(){$('#view').innerHTML=`<p>Dán đoạn văn hoặc phụ đề. Từ đã lưu được tô vàng; bấm vào từ bất kỳ để xem hoặc lưu.</p><textarea id="t" rows="5">${esc(passage)}</textarea><div id="out" class="txt"></div>`;
+$('#t').oninput=e=>{passage=e.target.value;mark()};mark()}
+function mark(){const terms=words.map(w=>w.term).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+const parts=passage.split(new RegExp(`(${terms.length?'(?<![A-Za-z])(?:'+terms.join('|')+')(?![A-Za-z])|':''}[A-Za-z][A-Za-z'’-]*)`,'i'));
+$('#out').innerHTML=parts.map((p,i)=>{if(!(i%2))return esc(p);const w=words.find(w=>w.term.toLowerCase()===p.toLowerCase());return`<span data-w="${esc(p)}">${w?`<mark>${esc(p)}</mark>`:esc(p)}</span>`}).join('');
+$('#out').onclick=e=>{const s=e.target.closest('[data-w]');if(!s)return;const t=s.dataset.w.toLowerCase(),w=words.find(w=>w.term.toLowerCase()===t);w?detail(w.id):edit(null,t)}}
+
+const COLS=[...F,'reps','ivl','ease','due','seen'];
+const toCSV=()=>[COLS,...words.map(w=>COLS.map(c=>w[c]))].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+function parseCSV(s){const rows=[[]];let c='',inq=false;for(let i=0;i<s.length;i++){const x=s[i];if(inq){if(x!=='"')c+=x;else if(s[i+1]==='"'){c+=x;i++}else inq=false}else if(x==='"')inq=true;else if(x===','||x==='\t'){rows.at(-1).push(c);c=''}else if(x==='\n'){rows.at(-1).push(c);c='';rows.push([])}else if(x!=='\r')c+=x}rows.at(-1).push(c);
+const[h,...r]=rows;return r.filter(a=>a.some(Boolean)).map(a=>Object.fromEntries(h.map((k,i)=>[k.trim(),a[i]??''])))}
+function data(){$('#view').innerHTML=`<p>Dữ liệu chỉ nằm trong trình duyệt này, hãy sao lưu định kỳ. CSV dán được vào Google Sheets (Tệp, Nhập).</p><div class="row"><button onclick="out(toCSV())">Xuất CSV</button><button onclick="out(JSON.stringify(words,null,1))">Xuất JSON</button><button id="cp">Sao chép</button></div>
+<p><textarea id="io" rows="10" placeholder="Dán CSV hoặc JSON vào đây"></textarea></p><div class="row"><input type="file" id="file" accept=".csv,.json,.tsv,.txt"><button class="p" id="im">Nhập từ ô trên</button></div><p id="res" role="status"></p>`;
+$('#cp').onclick=async()=>{const t=$('#io');t.select();try{await navigator.clipboard.writeText(t.value);$('#res').textContent='Đã sao chép.'}catch(e){$('#res').textContent='Văn bản đã được chọn, hãy sao chép thủ công.'}};
+$('#file').onchange=async e=>{if(e.target.files[0])$('#io').value=await e.target.files[0].text()};
+$('#im').onclick=()=>{try{const s=$('#io').value.trim().replace(/^\uFEFF/,'');const a=s[0]==='['?JSON.parse(s):parseCSV(s);let n=0;for(const o of a){if(!o.term||!o.meaning||words.some(w=>w.term.toLowerCase()===String(o.term).toLowerCase()&&w.pos===(o.pos||'')))continue;words.push(make(o));n++}save();$('#res').textContent=`Đã nhập ${n} từ, bỏ qua ${a.length-n} dòng (trùng hoặc thiếu từ/nghĩa).`}catch(e){$('#res').textContent='Không đọc được. Kiểm tra lại định dạng CSV hoặc JSON.'}}}
+function out(s){$('#io').value=s}
+const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const themeLabel=()=>$('#theme').textContent=isDark()?'☀️ Giao diện sáng':'🌙 Giao diện tối';
+try{const t=localStorage.getItem('vocab-theme');if(t==='light'||t==='dark')root.dataset.theme=t}catch(e){}
+$('#theme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;themeLabel();try{localStorage.setItem('vocab-theme',t)}catch(e){}};
+themeLabel();
+render();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+</script>
+</body></html>
