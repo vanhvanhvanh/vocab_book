@@ -65,8 +65,8 @@ $('#view').insertAdjacentHTML('afterbegin',`<h2 class="head">${tabs[tab]}</h2>`)
 if(!canSave)$('#view').insertAdjacentHTML('afterbegin','<p><mark>Could not read saved data; changes will not be persisted.</mark></p>')}
 
 function list(){const all=allTags();
-$('#view').innerHTML=`<div class="row"><input id="q" style="flex:1" placeholder="Search word, meaning, tag" value="${esc(q)}">
-<select id="ft"><option value="">All tags</option>${all.map(t=>`<option ${t===ft?'selected':''}>${esc(t)}</option>`).join('')}</select>
+$('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><input id="q" class="full" placeholder="Search word, meaning, tag" value="${esc(q)}"></div>
+<div class="row"><select id="ft"><option value="">All tags</option>${all.map(t=>`<option ${t===ft?'selected':''}>${esc(t)}</option>`).join('')}</select>
 <select id="fs"><option value="">All statuses</option>${['Learning','Learned'].map(t=>`<option ${t===fs?'selected':''}>${t}</option>`).join('')}</select>
 <button class="p" onclick="edit()">♡ Add word</button><button onclick="manageTags()">Manage tags</button></div><div id="items"></div><div class="card"><b>♡ Learned progress: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div></div>`;
 $('#q').oninput=e=>{q=e.target.value;items()};$('#ft').onchange=e=>{ft=e.target.value;items()};$('#fs').onchange=e=>{fs=e.target.value;items()};items()}
