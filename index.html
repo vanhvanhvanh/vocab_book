@@ -257,12 +257,12 @@ $('#items').innerHTML=r.map(w=>`<div class="note"><div class="open" tabindex="0"
 const examples=w=>w.examples.split('\n').filter(s=>s.trim());
 const vi=(w,i)=>{const t=w.exvi.split('\n').filter(s=>s.trim())[i];return t?`<br><span class="m">${fmt(t)}</span>`:''};
 function detail(id){const w=words.find(x=>x.id===id);
-dlg.innerHTML=`<div class="title"><h2>${esc(w.term)}</h2><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><p>${fmt(w.meaning)}</p>${spk(w.term)}</div>${examples(w).length?`<div class="info"><div class="m">Examples</div><ul>${examples(w).map((x,i)=>`<li>${fmt(x)} ${spk(plain(x))}${vi(w,i)}</li>`).join('')}</ul></div>`:''}${[6,7,8,9,11,5].map(i=>w[F[i]]?`<div class="info"><div class="m">${L[i].split(' (')[0]}</div>${i===5||i===11?`<div style="white-space:pre-wrap">${fmt(w[F[i]])}</div>`:`<ul>${w[F[i]].split(/[,;\n](?![^()]*\))/).filter(s=>s.trim()).map(s=>`<li>${fmt(s.trim())}</li>`).join('')}</ul>`}</div>`:'').join('')}
+dlg.innerHTML=`<div class="title"><h2>${esc(w.term)}</h2><div class="m">${esc(w.ipa)} <i>${esc(w.pos)}</i></div><p>${fmt(w.meaning)}</p>${spk(w.term)}</div>${examples(w).length?`<div class="info"><div class="m">Examples</div><ul>${examples(w).map((x,i)=>`<li>${fmt(x)} ${spk(plain(x))}${vi(w,i)}</li>`).join('')}</ul></div>`:''}${[6,7,8,9,11,5].map(i=>w[F[i]]?`<div class="info"><div class="m">${L[i].split(' (')[0]}</div>${i===5||i===11?`<div style="white-space:pre-wrap">${fmt(w[F[i]])}</div>`:`<ul>${w[F[i]].split('\n').filter(s=>s.trim()).map(s=>`<li>${fmt(s.trim())}</li>`).join('')}</ul>`}</div>`:'').join('')}
 <div class="row"><button class="p" id="e">Edit</button><button id="d">Delete</button><button onclick="dlg.close()">Close</button></div>`;
 $('#e').onclick=()=>edit(w);$('#d').onclick=e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent='Tap again to delete';return}words=words.filter(x=>x!==w);save();dlg.close();render()};
 if(!dlg.open)dlg.showModal()}
 const LIST=['examples','exvi','colloc','syn','ant','family'];
-const parts=(f,s)=>String(s||'').split(f.startsWith('ex')?/\n/:/[,;\n](?![^()]*\))/).map(x=>x.replace(/^\s*[•♢\-]\s*/,'').trim()).filter(Boolean);
+const parts=(f,s)=>String(s||'').split('\n').map(x=>x.replace(/^\s*[•♢\-]\s*/,'').trim()).filter(Boolean);
 const bul=(f,s)=>parts(f,s).map(x=>'♢ '+x).join('\n');
 function boldTool(){
   const fields=['meaning','examples','exvi','colloc','syn','ant','family','note'].map(f=>$('#f_'+f));
@@ -275,7 +275,7 @@ function boldTool(){
     $('#err').textContent='';
     if(v.slice(a-2,a)==='**'&&v.slice(b,b+2)==='**'){last.setRangeText(v.slice(a,b),a-2,b+2,'select')}
     else{
-      const sel=v.slice(a,b),sep=['f_colloc','f_syn','f_ant','f_family'].includes(last.id)?/([,;\n]\s*(?:♢ )?)/:/(\n(?:♢ )?)/;
+      const sel=v.slice(a,b),sep=/(\n(?:♢ )?)/;
       const out=sel.includes('**')?plain(sel):sel.split(sep).map((p,i)=>i%2||!p.trim()?p:`**${p}**`).join('');
       last.setRangeText(out,a,b,'select');
     }
@@ -417,7 +417,7 @@ const applyData=d=>{
   F.forEach(f=>{
     const el=$('#f_'+f);if(!el)return;
     const x=Array.isArray(d[f])?d[f].join('\n'):d[f];
-    if(f!=='term'&&f!=='tags'&&f!=='note'&&!el.value.trim()&&typeof x==='string'&&x.trim())el.value=LIST.includes(f)?bul(f,x):x;
+    if(f!=='term'&&f!=='tags'&&f!=='note'&&!el.value.trim()&&typeof x==='string'&&x.trim())el.value=LIST.includes(f)?bul(f,f.startsWith('ex')?x:x.split(/[,;](?![^()]*\))/).join('\n')):x;
   });
 };
 const run=async force=>{const t=term.value.trim();if(!t||busy||(!force&&(t===last||$('#f_meaning').value.trim())))return;
